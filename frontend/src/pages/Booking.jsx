@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import API_URL from "../config"
 
 function Booking() {
@@ -13,6 +13,9 @@ function Booking() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("")
     const navigate = useNavigate()
+    const location = useLocation()
+    const providerId = location.state?.providerId
+    console.log("Received Provider ID in Booking:", providerId)
 
     async function handleSubmit() {
         if (name === "" || phone === "" || address === "" || serviceType === "" || date === "" || time === "") {
@@ -25,12 +28,23 @@ function Booking() {
 
             const userEmail = localStorage.getItem("userEmail") || ""
 
+            console.log("Selected Provider ID:", providerId)
+
             const response = await fetch(`${API_URL}/api/bookings`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ name, phone, address, serviceType, date, time, userEmail })
+                body: JSON.stringify({
+                    name,
+                    phone,
+                    address,
+                    serviceType,
+                    date,
+                    time,
+                    userEmail,
+                    providerId
+                })
             })
 
             const data = await response.json()

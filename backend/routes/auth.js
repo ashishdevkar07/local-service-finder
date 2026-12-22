@@ -57,14 +57,16 @@ router.post("/login", async (req, res) => {
         const { email, password } = req.body
 
         // Find user
-        const user = await User.findOne({ email })
+        const user = await User.findOne({ email }).select("+password")
         if (!user) {
+            console.log('User not found:', email) 
             return res.status(400).json({ message: "Invalid credentials" })
         }
 
         // Check password
         const isMatch = await bcrypt.compare(password, user.password)
         if (!isMatch) {
+            console.log('Password mismatch for:', email)
             return res.status(400).json({ message: "Invalid credentials" })
         }
 

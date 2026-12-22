@@ -10,9 +10,26 @@ const Booking = require("../models/Booking")
 // Create booking
 router.post("/", async (req, res) => {
     try {
-        const { name, phone, address, serviceType, date, time, userEmail } = req.body
+        const {
+            name,
+            phone,
+            address,
+            serviceType,
+            date,
+            time,
+            userEmail,
+            providerId
+        } = req.body
+
         const booking = await Booking.create({
-            name, phone, address, serviceType, date, time, userEmail
+            name,
+            phone,
+            address,
+            serviceType,
+            date,
+            time,
+            userEmail,
+            providerId
         })
         res.status(201).json({ message: "Booking created successfully", booking })
     } catch (err) {
@@ -51,12 +68,12 @@ router.put("/:id/rated", async (req, res) => {
     try {
         const booking = await Booking.findByIdAndUpdate(
             req.params.id,
-            { israted: true },
+            { isRated: true },
             { new: true }
         )
-        res.json({ message: "Marked as read", booking })
+        res.json({ message: "Marked as rated", booking })
     } catch (err) {
-        res.status(500).json({ message: "Server error" })
+        res.status(500).json({ message: "Server error", error: err.message })
     }
 })
 

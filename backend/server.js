@@ -16,14 +16,21 @@ const mongoose = require("mongoose")
 const cors = require("cors")
 require("dotenv").config()
 
+
 const app = express()
 
 // Middleware
+const allowedOrigins = [
+    'https://local-service-finder-two.vercel.app',
+    'http://localhost:5173'  // add this
+];
+
 app.use(cors({
-    origin: 'https://local-service-finder-two.vercel.app',
+    origin: allowedOrigins,
     credentials: true
 }));
-app.use(express.json())
+app.use(express.json());  
+app.use(express.urlencoded({ extended: true }));  
 
 // Routes
 const authRoutes = require("./routes/auth")

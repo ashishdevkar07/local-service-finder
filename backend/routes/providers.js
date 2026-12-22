@@ -1,11 +1,11 @@
 const express = require("express")
 const router = express.Router()
-const Provider = require("../models/Providers")
+const Provider = require("../models/Serviceman")
 
 // Get all providers
 router.get("/", async (req, res) => {
     try {
-        const providers = await Provider.find()
+        const providers = await Provider.find({ status: "approved" })
         res.json(providers)
     } catch (err) {
         res.status(500).json({ message: "Server error" })

@@ -34,7 +34,7 @@ router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body
 
-        const serviceman = await Serviceman.findOne({ email })
+        const serviceman = await Serviceman.findOne({ email }).select("+password")
         if (!serviceman) {
             return res.status(400).json({ message: "Invalid credentials" })
         }
@@ -76,7 +76,7 @@ router.put("/:id/approve", async (req, res) => {
             req.params.id,
             { status: "approved" },
             { new: true }
-        )
+        ).select("-password")
         res.json({ message: "Serviceman approved", serviceman })
     } catch (err) {
         res.status(500).json({ message: "Server error" })
@@ -100,7 +100,7 @@ router.put("/:id/reject", async (req, res) => {
 // Get all servicemen
 router.get("/", async (req, res) => {
     try {
-        const servicemen = await Serviceman.find().sort({ createdAt: -1 })
+        const servicemen = await Serviceman.find().select("-password").sort({ createdAt: -1 })
         res.json(servicemen)
     } catch (err) {
         res.status(500).json({ message: "Server error" })

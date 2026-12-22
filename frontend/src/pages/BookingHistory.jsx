@@ -34,7 +34,7 @@ function BookingHistory() {
             b._id === bookingId ? { ...b, isRated: true } : b
         ))
 
-        fetch(`${API_URL}/api/bookings//${bookingId}/rated`, {
+       fetch(`${API_URL}/api/bookings/${bookingId}/rated`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" }
         })
@@ -55,7 +55,7 @@ function BookingHistory() {
             <h1 style={{ color: "#3E2723", marginBottom: "30px", textAlign: "center" }}>My Bookings</h1>
 
             {bookings.map((booking) => (
-                <div key={booking.id} className="booking-history-card">
+                <div key={booking._id} className="booking-history-card">
                     <div className="booking-history-heading">
                         <h3>{booking.serviceType}</h3>
                         <span className={`status-badge status-${booking.status}`}>

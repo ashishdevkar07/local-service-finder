@@ -7,7 +7,7 @@ function Admin() {
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState("bookings")
 
-    const isAdmin = localStorage.getItem("isAdmin")
+    const isAdmin = localStorage.getItem("isAdmin", "true")
 
     if(!isAdmin) {
         return (

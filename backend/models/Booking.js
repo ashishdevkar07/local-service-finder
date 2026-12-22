@@ -1,12 +1,5 @@
-/*
-    => Template for booking documents.
-    status: "pending" — every new booking starts as pending. Later can be changed to "confirmed" or "completed".
 
-*/
-
-
-
-const { default: mongoose } = require("mongoose");
+const mongoose = require("mongoose");
 
 const bookingSchema = new mongoose.Schema({
     name: { type: String, required: true },
@@ -15,10 +8,19 @@ const bookingSchema = new mongoose.Schema({
     serviceType: { type: String, required: true },
     date: { type: String, required: true },
     time: { type: String, required: true },
+
+    // Store the selected service provider
+    providerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Serviceman",
+        required: false
+    },
+
     status: { type: String, default: "pending" },
     userEmail: { type: String, required: false },
-    israted: { type: Boolean, default: false },
-    paymentStatus: {type: String, default: "unpaid"}
-}, { timestamps: true })
+    isRated: { type: Boolean, default: false },
+    paymentStatus: { type: String, default: "unpaid" }
 
-module.exports = mongoose.model("Booking", bookingSchema)
+}, { timestamps: true });
+
+module.exports = mongoose.model("Booking", bookingSchema);

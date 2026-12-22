@@ -50,7 +50,16 @@ function Services() {
                         <p style={{ color: provider.available ? "#1abc9c" : "red" }}>
                             {provider.available ? "✅ Available" : "❌ Not Available"}
                         </p>
-                        <button onClick={() => navigate("/booking")}>Book Now</button>
+                        <button onClick={() => {
+                            console.log("Selected Provider:", provider)
+                            console.log("Selected Provider ID:", provider._id)
+
+                            navigate("/booking", {
+                                state: { providerId: provider._id }
+                            })
+                        }}>
+                            Book Now
+                        </button>
                     </div>
                 ))}
             </div>
