@@ -45,7 +45,7 @@ function App() {
 
 function AppContent({ isLoggedIn, setIsLoggedIn, username, setUsername }) {
     const location = useLocation()
-    const hideNav = location.pathname === "/"
+    const hideNav = location.pathname === "/" || location.pathname === "/admin"
 
     return (
         <>

@@ -5,7 +5,7 @@ function Navbar({ isLoggedIn, username, setIsLoggedIn }) {
     const navigate = useNavigate()
     const location = useLocation()
 
-    const isAdmin = localStorage.getItem("isAdmin")
+    const isAdmin = Boolean(localStorage.getItem("adminToken"))
     const currentPath = location.pathname
 
     const isServicemanPage = [
@@ -28,6 +28,7 @@ function Navbar({ isLoggedIn, username, setIsLoggedIn }) {
     }
 
     function handleAdminLogout() {
+        localStorage.removeItem("adminToken")
         localStorage.removeItem("isAdmin")
         navigate("/")
     }
@@ -87,6 +88,8 @@ function Navbar({ isLoggedIn, username, setIsLoggedIn }) {
                             )}
                         </>
                     )
+                ) : currentPath === "/admin-login" ? (
+                    null
                 ) : isCustomerAuthPage ? (
                     <>
                         <Link to="/">Back to Home</Link>
