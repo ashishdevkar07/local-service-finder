@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import API_URL from "../config"
@@ -63,64 +64,319 @@ function ServicemanRegister() {
         }
     }
 
+    // APPLICATION SUCCESS SCREEN
     if (success) {
         return (
-            <div className="auth-form">
-                <h2 style={{ color: "#3E2723" }}>Application Submitted! ✅</h2>
-                <p style={{ color: "#8B7355", marginTop: "10px" }}>
-                    Your registration has been submitted for admin approval.
-                    You will be notified once approved.
-                </p>
-                <button onClick={() => navigate("/")}>Go to Home</button>
-            </div>
+            <main className="sc-worker-register-page">
+                <section className="sc-worker-register-success">
+
+                    <div className="sc-register-success-icon">✓</div>
+
+                    <span className="sc-worker-form-eyebrow">
+                        SERVICECONNECT PARTNER NETWORK
+                    </span>
+
+                    <h1>Application <em>submitted.</em></h1>
+
+                    <p>
+                        Thank you for choosing ServiceConnect.
+                        Your professional registration has been submitted
+                        successfully and is now awaiting admin approval.
+                    </p>
+
+                    <div className="sc-register-status">
+                        <span className="sc-register-status-dot"></span>
+                        <div>
+                            <strong>Pending Approval</strong>
+                            <span>Your application is under review.</span>
+                        </div>
+                    </div>
+
+                    <p className="sc-register-success-note">
+                        You will be able to access your serviceman account
+                        once your application has been approved.
+                    </p>
+
+                    <button
+                        className="sc-worker-auth-button"
+                        onClick={() => navigate("/")}
+                    >
+                        Back to Home <span>→</span>
+                    </button>
+
+                </section>
+            </main>
         )
     }
 
     return (
-        <div className="auth-form">
-            <h1>Register as Service Provider</h1>
-            <p style={{ color: "#8B7355", fontSize: "14px", marginBottom: "10px" }}>
-                Join our platform and start earning
-            </p>
+        <main className="sc-worker-register-page">
 
-            {error && <p style={{ color: "red", fontSize: "14px" }}>{error}</p>}
+            <section className="sc-worker-register-container">
 
-            <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} />
-            <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            <input type="text" placeholder="Phone Number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                {/* LEFT INTRODUCTION PANEL */}
 
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="">Select Your Service Category</option>
-                <option value="Plumber">Plumber</option>
-                <option value="Electrician">Electrician</option>
-                <option value="Cleaning">Cleaning</option>
-                <option value="Carpenter">Carpenter</option>
-                <option value="Painting">Painting</option>
-                <option value="AC Repair">AC Repair</option>
-            </select>
+                <div className="sc-worker-register-visual">
+                    <div className="sc-worker-register-visual-content">
 
-            <input type="text" placeholder="Years of Experience (e.g. 5 years)" value={experience} onChange={(e) => setExperience(e.target.value)} />
-            <LocationPicker onLocationSelect={setLocation} />
+                        <span className="sc-worker-auth-eyebrow">
+                            BECOME A SERVICECONNECT PARTNER
+                        </span>
 
-            <select
-                value={serviceRadiusKm}
-                onChange={(e) => setServiceRadiusKm(e.target.value)}
-            >
-                <option value="5">5 km service radius</option>
-                <option value="10">10 km service radius</option>
-                <option value="15">15 km service radius</option>
-                <option value="20">20 km service radius</option>
-                <option value="25">25 km service radius</option>
-            </select>
-            <input type="number" placeholder="Price per hour (₹)" value={price} onChange={(e) => setPrice(e.target.value)} />
+                        <h1>
+                            Turn your
+                            <br />
+                            skills into
+                            <br />
+                            <em>opportunity.</em>
+                        </h1>
 
-            <button onClick={handleRegister} disabled={loading}>
-                {loading ? "Submitting..." : "Submit Application"}
-            </button>
+                        <p>
+                            Bring your expertise to a platform that connects
+                            your skills with customers who need reliable
+                            home services.
+                        </p>
 
-            <p>Already registered? <span onClick={() => navigate("/serviceman-login")} className="link">Login here</span></p>
-        </div>
+                        <div className="sc-register-benefits">
+
+                            <div className="sc-register-benefit">
+                                <span>01</span>
+                                <div>
+                                    <strong>Reach more customers</strong>
+                                    <p>Connect with people looking for your services.</p>
+                                </div>
+                            </div>
+
+                            <div className="sc-register-benefit">
+                                <span>02</span>
+                                <div>
+                                    <strong>Manage your requests</strong>
+                                    <p>Keep your service bookings organized.</p>
+                                </div>
+                            </div>
+
+                            <div className="sc-register-benefit">
+                                <span>03</span>
+                                <div>
+                                    <strong>Grow professionally</strong>
+                                    <p>Build trust through quality service.</p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div className="sc-worker-visual-footer">
+                            <span>✦</span>
+                            <span>Building trust, one service at a time.</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                {/* RIGHT REGISTRATION FORM */}
+
+                <div className="sc-worker-register-form-side">
+
+                    <div className="sc-worker-register-form">
+
+                        <span className="sc-worker-form-eyebrow">
+                            PARTNER REGISTRATION
+                        </span>
+
+                        <h2>Create your <em>account.</em></h2>
+
+                        <p className="sc-worker-form-description">
+                            Complete your professional details to get started.
+                        </p>
+
+                        {error && (
+                            <div className="sc-worker-auth-error">
+                                {error}
+                            </div>
+                        )}
+
+                        {/* PERSONAL DETAILS */}
+
+                        <div className="sc-register-form-section">
+
+                            <div className="sc-register-section-heading">
+                                <span>01</span>
+                                <div>
+                                    <h3>Personal details</h3>
+                                    <p>Your basic contact information.</p>
+                                </div>
+                            </div>
+
+                            <div className="sc-register-fields-grid">
+
+                                <label className="sc-worker-auth-field sc-register-full-width">
+                                    <span>Full name</span>
+                                    <input
+                                        type="text"
+                                        placeholder="Enter your full name"
+                                        value={name}
+                                        onChange={(e) => setName(e.target.value)}
+                                    />
+                                </label>
+
+                                <label className="sc-worker-auth-field">
+                                    <span>Email address</span>
+                                    <input
+                                        type="email"
+                                        placeholder="Enter your email"
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                    />
+                                </label>
+
+                                <label className="sc-worker-auth-field">
+                                    <span>Phone number</span>
+                                    <input
+                                        type="text"
+                                        placeholder="Enter phone number"
+                                        value={phone}
+                                        onChange={(e) => setPhone(e.target.value)}
+                                    />
+                                </label>
+
+                                <label className="sc-worker-auth-field sc-register-full-width">
+                                    <span>Password</span>
+                                    <input
+                                        type="password"
+                                        placeholder="Create a password"
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                    />
+                                </label>
+
+                            </div>
+                        </div>
+
+                        {/* PROFESSIONAL DETAILS */}
+
+                        <div className="sc-register-form-section">
+
+                            <div className="sc-register-section-heading">
+                                <span>02</span>
+                                <div>
+                                    <h3>Professional details</h3>
+                                    <p>Tell customers about your expertise.</p>
+                                </div>
+                            </div>
+
+                            <div className="sc-register-fields-grid">
+
+                                <label className="sc-worker-auth-field sc-register-full-width">
+                                    <span>Service category</span>
+                                    <select
+                                        value={category}
+                                        onChange={(e) => setCategory(e.target.value)}
+                                    >
+                                        <option value="">Select your service category</option>
+                                        <option value="Plumber">Plumber</option>
+                                        <option value="Electrician">Electrician</option>
+                                        <option value="Cleaning">Cleaning</option>
+                                        <option value="Carpenter">Carpenter</option>
+                                        <option value="Painting">Painting</option>
+                                        <option value="AC Repair">AC Repair</option>
+                                    </select>
+                                </label>
+
+                                <label className="sc-worker-auth-field sc-register-full-width">
+                                    <span>Years of experience</span>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. 5 years"
+                                        value={experience}
+                                        onChange={(e) => setExperience(e.target.value)}
+                                    />
+                                </label>
+
+                                <label className="sc-worker-auth-field">
+                                    <span>Hourly service price (₹)</span>
+                                    <input
+                                        type="number"
+                                        placeholder="e.g. 300"
+                                        value={price}
+                                        onChange={(e) => setPrice(e.target.value)}
+                                    />
+                                </label>
+
+                                <label className="sc-worker-auth-field">
+                                    <span>Service radius</span>
+                                    <select
+                                        value={serviceRadiusKm}
+                                        onChange={(e) => setServiceRadiusKm(e.target.value)}
+                                    >
+                                        <option value="5">5 km</option>
+                                        <option value="10">10 km</option>
+                                        <option value="15">15 km</option>
+                                        <option value="20">20 km</option>
+                                        <option value="25">25 km</option>
+                                    </select>
+                                </label>
+
+                            </div>
+                        </div>
+
+                        {/* SERVICE LOCATION */}
+
+                        <div className="sc-register-form-section">
+
+                            <div className="sc-register-section-heading">
+                                <span>03</span>
+                                <div>
+                                    <h3>Your service location</h3>
+                                    <p>Select where you provide your services.</p>
+                                </div>
+                            </div>
+
+                            <div className="sc-register-map-container">
+                                <LocationPicker onLocationSelect={setLocation} />
+                            </div>
+
+                            {location && (
+                                <div className="sc-register-location-selected">
+                                    <span>✓</span>
+                                    <p>
+                                        <strong>Location selected</strong>
+                                        {location.address}
+                                    </p>
+                                </div>
+                            )}
+
+                        </div>
+
+                        <button
+                            className="sc-worker-auth-button sc-register-submit"
+                            onClick={handleRegister}
+                            disabled={loading}
+                        >
+                            {loading ? "Submitting application..." : "Submit Application"}
+                            {!loading && <span>→</span>}
+                        </button>
+
+                        <div className="sc-worker-auth-register">
+                            <span>Already registered?</span>
+                            <button
+                                type="button"
+                                onClick={() => navigate("/serviceman-login")}
+                            >
+                                Sign In
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <p className="sc-worker-auth-bottom">
+                        SERVICECONNECT · PROFESSIONAL PARTNER PORTAL
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
     )
 }
 

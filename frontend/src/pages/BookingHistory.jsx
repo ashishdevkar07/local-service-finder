@@ -1,21 +1,22 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import API_URL from "../config"
-import StarRating from "../components/StarRating"
+import API_URL from "../config";
+import StarRating from "../components/StarRating";
 
 function BookingHistory() {
-    const navigate = useNavigate()
-    const [bookings, setBookings] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState("")
+    const navigate = useNavigate();
+    const [bookings, setBookings] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    const token = localStorage.getItem("token")
+    const token = localStorage.getItem("token");
 
     useEffect(() => {
         if (!token) {
-            setError("Please login to view bookings")
-            setLoading(false)
-            return
+            setError("Please login to view bookings");
+            setLoading(false);
+            return;
         }
 
         fetch(`${API_URL}/api/bookings/user`, {
@@ -24,152 +25,289 @@ function BookingHistory() {
             }
         })
             .then(async res => {
-                const data = await res.json()
+                const data = await res.json();
 
                 if (!res.ok) {
-                    throw new Error(data.message || "Failed to load bookings")
+                    throw new Error(data.message || "Failed to load bookings");
                 }
 
-                return data
+                return data;
             })
             .then(data => {
-                console.log("Booking data:", data)
-                setBookings(data)
-                setLoading(false)
+                setBookings(data);
+                setLoading(false);
             })
             .catch(err => {
-                setError(err.message || "Failed to load bookings")
-                setLoading(false)
-            })
-    }, [token])
-
-
+                setError(err.message || "Failed to load bookings");
+                setLoading(false);
+            });
+    }, [token]);
 
     if (loading) {
-        return <h2 style={{ textAlign: "center", marginTop: "50px", color: "#6F4E37" }}>Loading your bookings...</h2>
+        return (
+            <div className="sc-history-state">
+                <div className="sc-history-loader"></div>
+                <h2>Loading your bookings</h2>
+                <p>Getting your service history ready...</p>
+            </div>
+        );
     }
+
     if (error) {
-        return <h2 style={{ textAlign: "center", color: "red", marginTop: "50px" }}> {error}</h2>
+        return (
+            <div className="sc-history-state">
+                <div className="sc-history-state-icon">!</div>
+                <h2>Unable to load bookings</h2>
+                <p>{error}</p>
+                {!token && (
+                    <button
+                        className="sc-history-primary-button"
+                        onClick={() => navigate("/login")}
+                    >
+                        Login to Continue
+                    </button>
+                )}
+            </div>
+        );
     }
-    if (bookings.length == 0) {
-        return <h2 style={{ textAlign: "center", marginTop: "50px", color: "#6F4E37" }}>No bookings found. Book a service first!</h2>
+
+    if (bookings.length === 0) {
+        return (
+            <div className="sc-history-state">
+                <div className="sc-history-state-icon">⌕</div>
+                <h2>No bookings yet</h2>
+                <p>
+                    Your service bookings will appear here.
+                    Find a trusted professional for your home today.
+                </p>
+                <button
+                    className="sc-history-primary-button"
+                    onClick={() => navigate("/services")}
+                >
+                    Explore Services
+                </button>
+            </div>
+        );
     }
 
     return (
-        <div style={{ maxWidth: "800px", margin: "40px auto", padding: "0 20px" }}>
-            <h1 style={{ color: "#3E2723", marginBottom: "30px", textAlign: "center" }}>My Bookings</h1>
+        <main className="sc-history-page">
 
-            {bookings.map((booking) => (
-                <div key={booking._id} className="booking-history-card">
-                    <div className="booking-history-heading">
-                        <h3>{booking.serviceType}</h3>
-                        <span className={`status-badge status-${booking.status}`}>
-                            {booking.status.toUpperCase()}
+            <section className="sc-history-hero">
+                <div>
+                    <span className="sc-history-eyebrow">
+                        YOUR SERVICECONNECT ACCOUNT
+                    </span>
+                    <h1>My Bookings</h1>
+                    <p>
+                        Keep track of your services, payments and
+                        professional ratings in one place.
+                    </p>
+                </div>
+
+                <div className="sc-history-summary">
+                    <span>TOTAL BOOKINGS</span>
+                    <strong>{bookings.length}</strong>
+                    <small>Your service history</small>
+                </div>
+            </section>
+
+            <section className="sc-history-content">
+
+                <div className="sc-history-section-heading">
+                    <div>
+                        <span className="sc-history-eyebrow">
+                            BOOKING RECORDS
                         </span>
+                        <h2>Your Service Activity</h2>
                     </div>
+                    <button
+                        className="sc-history-explore-button"
+                        onClick={() => navigate("/services")}
+                    >
+                        Book Another Service →
+                    </button>
+                </div>
 
-                    <div className="booking-history-details">
-                        <p>👤 Name: {booking.name}</p>
-                        <p>📞 Phone: {booking.phone}</p>
-                        <p>📍 Address: {booking.address}</p>
-                        <p>📅 Date: {booking.date}</p>
-                        <p>🕐 Time: {booking.time}</p>
-                        <p>📝 Booked on: {new Date(booking.createdAt).toLocaleDateString()}</p>
+                <div className="sc-history-list">
 
-                        <p>💰 Hourly Rate: ₹{booking.hourlyRate}</p>
+                    {bookings.map((booking) => (
+                        <article
+                            key={booking._id}
+                            className="sc-history-card"
+                        >
 
-                        <p>📋 Estimated Cost: ₹{booking.totalAmount}</p>
+                            <div className="sc-history-card-header">
+                                <div className="sc-history-service-heading">
+                                    <span className="sc-history-service-icon">
+                                        ✦
+                                    </span>
+                                    <div>
+                                        <span className="sc-history-card-label">
+                                            SERVICE BOOKING
+                                        </span>
+                                        <h3>{booking.serviceType}</h3>
+                                    </div>
+                                </div>
 
-                        {booking.status === "completed" && (
-                            <div style={{
-                                marginTop: "15px",
-                                padding: "15px",
-                                background: "#F5EBDD",
-                                borderRadius: "12px"
-                            }}>
-                                <h3 style={{ color: "#3E2723", marginTop: 0 }}>
-                                    Final Service Bill
-                                </h3>
-
-                                <p>
-                                    ⏱️ Actual Duration: {booking.actualDurationMinutes?.toFixed(2)} minutes
-                                </p>
-
-                                <p>
-                                    💰 Hourly Rate: ₹{booking.hourlyRate}
-                                </p>
-
-                                <h3 style={{ color: "#2d8a4e", marginBottom: 0 }}>
-                                    Final Amount: ₹{booking.finalAmount?.toFixed(2)}
-                                </h3>
+                                <span className={`sc-history-status sc-history-status-${booking.status}`}>
+                                    {booking.status.toUpperCase()}
+                                </span>
                             </div>
-                        )}
 
+                            <div className="sc-history-details">
 
-                        <p style={{
-                            color: booking.paymentStatus === "paid" ? "#2d8a4e" : "#dc3545",
-                            fontWeight: "600"
-                        }}>
-                            💳 Payment: {booking.paymentStatus === "paid" ? "✅ Paid" : "❌ Unpaid"}
-                        </p>
+                                <div className="sc-history-detail">
+                                    <span>Customer name</span>
+                                    <strong>{booking.name}</strong>
+                                </div>
 
-                        {booking.status === "completed" &&
-                            booking.paymentStatus === "unpaid" &&
-                            typeof booking.finalAmount === "number" &&
-                            booking.finalAmount > 0 && (
-                                <button
-                                    onClick={() => {
-                                        localStorage.setItem("lastBookingId", booking._id)
-                                        navigate("/payment")
-                                    }}
-                                    style={{
-                                        marginTop: "12px",
-                                        padding: "10px 20px",
-                                        background: "#6F4E37",
-                                        color: "white",
-                                        border: "none",
-                                        borderRadius: "10px",
-                                        cursor: "pointer",
-                                        fontWeight: "600"
-                                    }}
-                                >
-                                    Pay Now ₹{booking.finalAmount.toFixed(2)}
-                                </button>
+                                <div className="sc-history-detail">
+                                    <span>Phone number</span>
+                                    <strong>{booking.phone}</strong>
+                                </div>
+
+                                <div className="sc-history-detail sc-history-detail-wide">
+                                    <span>Service address</span>
+                                    <strong>{booking.address}</strong>
+                                </div>
+
+                                <div className="sc-history-detail">
+                                    <span>Booking date</span>
+                                    <strong>{booking.date}</strong>
+                                </div>
+
+                                <div className="sc-history-detail">
+                                    <span>Scheduled time</span>
+                                    <strong>{booking.time}</strong>
+                                </div>
+
+                                <div className="sc-history-detail">
+                                    <span>Booked on</span>
+                                    <strong>
+                                        {new Date(booking.createdAt).toLocaleDateString()}
+                                    </strong>
+                                </div>
+
+                                <div className="sc-history-detail">
+                                    <span>Hourly rate</span>
+                                    <strong>₹{booking.hourlyRate}</strong>
+                                </div>
+
+                                <div className="sc-history-detail">
+                                    <span>Estimated cost</span>
+                                    <strong>₹{booking.totalAmount}</strong>
+                                </div>
+
+                            </div>
+
+                            {booking.status === "completed" && (
+                                <div className="sc-history-final-bill">
+                                    <div className="sc-history-bill-heading">
+                                        <div>
+                                            <span className="sc-history-card-label">
+                                                COMPLETED SERVICE
+                                            </span>
+                                            <h4>Final Service Bill</h4>
+                                        </div>
+                                        <span className="sc-history-bill-icon">✓</span>
+                                    </div>
+
+                                    <div className="sc-history-bill-details">
+                                        <div>
+                                            <span>Actual duration</span>
+                                            <strong>
+                                                {booking.actualDurationMinutes?.toFixed(2)} minutes
+                                            </strong>
+                                        </div>
+
+                                        <div>
+                                            <span>Hourly rate</span>
+                                            <strong>₹{booking.hourlyRate}</strong>
+                                        </div>
+                                    </div>
+
+                                    <div className="sc-history-final-amount">
+                                        <span>Final Amount</span>
+                                        <strong>
+                                            ₹{booking.finalAmount?.toFixed(2)}
+                                        </strong>
+                                    </div>
+                                </div>
                             )}
 
-                    </div>
+                            <div className="sc-history-card-footer">
 
-                    {booking.status === "completed" && !booking.isRated && (
-                        <div style={{ marginTop: "12px" }}>
-                            <p style={{ color: "#6F4E37", fontWeight: "600", marginBottom: "6px" }}>
-                                Rate this service:
-                            </p>
-                            {console.log("Provider ID from booking:", booking.providerId)}
-                            <StarRating
-                                providerId={booking.providerId}
-                                bookingId={booking._id}
-                                currentRating={0}
-                                onRated={() => {
-                                    setBookings(prevBookings =>
-                                        prevBookings.map(b =>
-                                            b._id === booking._id
-                                                ? { ...b, isRated: true }
-                                                : b
-                                        )
-                                    )
-                                }}
-                            />
-                        </div>
-                    )}
-                    {booking.isRated && (
-                        <p style={{ color: "#C89B6D", marginTop: "10px", fontWeight: "600" }}>
-                            ✅ You have rated this service
-                        </p>
-                    )}
+                                <div className={`sc-history-payment ${booking.paymentStatus === "paid" ? "sc-history-payment-paid" : "sc-history-payment-unpaid"}`}>
+                                    <span>
+                                        {booking.paymentStatus === "paid" ? "✓" : "!"}
+                                    </span>
+                                    <div>
+                                        <small>PAYMENT STATUS</small>
+                                        <strong>
+                                            {booking.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                {booking.status === "completed" &&
+                                    booking.paymentStatus === "unpaid" &&
+                                    typeof booking.finalAmount === "number" &&
+                                    booking.finalAmount > 0 && (
+                                        <button
+                                            className="sc-history-pay-button"
+                                            onClick={() => {
+                                                localStorage.setItem("lastBookingId", booking._id);
+                                                navigate("/payment");
+                                            }}
+                                        >
+                                            Pay Now ₹{booking.finalAmount.toFixed(2)}
+                                            <span>→</span>
+                                        </button>
+                                    )}
+                            </div>
+
+                            {booking.status === "completed" && !booking.isRated && (
+                                <div className="sc-history-rating">
+                                    <div>
+                                        <span className="sc-history-eyebrow">
+                                            SHARE YOUR EXPERIENCE
+                                        </span>
+                                        <h4>Rate this service</h4>
+                                        <p>Your feedback helps other customers.</p>
+                                    </div>
+
+                                    <StarRating
+                                        providerId={booking.providerId}
+                                        bookingId={booking._id}
+                                        currentRating={0}
+                                        onRated={() => {
+                                            setBookings(prevBookings =>
+                                                prevBookings.map(b =>
+                                                    b._id === booking._id
+                                                        ? { ...b, isRated: true }
+                                                        : b
+                                                )
+                                            );
+                                        }}
+                                    />
+                                </div>
+                            )}
+
+                            {booking.isRated && (
+                                <div className="sc-history-rated-message">
+                                    <span>✓</span>
+                                    You have rated this service
+                                </div>
+                            )}
+
+                        </article>
+                    ))}
+
                 </div>
-            ))}
-        </div>
-    )
+            </section>
+        </main>
+    );
 }
 
-export default BookingHistory
+export default BookingHistory;

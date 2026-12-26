@@ -182,47 +182,57 @@ function LocationPicker({ onLocationSelect, initialLocation }) {
     }
 
     return (
-        <div style={{ marginTop: "15px" }}>
-            <h3>Select Your Service Location</h3>
+        <div className="sc-location-picker">
+            <div className="sc-location-heading">
+                <span className="sc-location-eyebrow">LOCATION DETAILS</span>
+                <h3>Select Your Service Location</h3>
+                <p>
+                    Search your address or move the map pin to pinpoint
+                    exactly where you need the service.
+                </p>
+            </div>
 
-            <p>
-                Search your address or move the map pin to your exact location.
-            </p>
+            <div className="sc-location-search">
+                <div className="sc-location-input-wrapper">
+                    <span className="sc-location-search-icon">⌕</span>
+                    <input
+                        type="text"
+                        placeholder="Enter your area, street or address..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") handleSearch()
+                        }}
+                    />
+                </div>
 
-            <div style={{
-                display: "flex",
-                gap: "8px",
-                marginBottom: "10px"
-            }}>
-                <input
-                    type="text"
-                    placeholder="Search your area or address"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
-
-                <button type="button" onClick={handleSearch}>
-                    Search
+                <button
+                    type="button"
+                    className="sc-location-search-button"
+                    onClick={handleSearch}
+                >
+                    Search Location <span>→</span>
                 </button>
             </div>
 
-            <div
-                ref={mapRef}
-                style={{
-                    width: "100%",
-                    height: "350px",
-                    borderRadius: "12px"
-                }}
-            />
+            <div className="sc-location-map-wrapper">
+                <div ref={mapRef} className="sc-location-map" />
+            </div>
 
             {address && (
-                <p style={{ marginTop: "10px" }}>
-                    <strong>Selected location:</strong> {address}
-                </p>
+                <div className="sc-location-selected">
+                    <span className="sc-location-selected-icon">✓</span>
+                    <div>
+                        <strong>Selected Service Location</strong>
+                        <p>{address}</p>
+                    </div>
+                </div>
             )}
 
             {mapError && (
-                <p style={{ color: "red" }}>{mapError}</p>
+                <div className="sc-location-error">
+                    {mapError}
+                </div>
             )}
         </div>
     )

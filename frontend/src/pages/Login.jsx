@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import API_URL from "../config"
@@ -14,6 +15,7 @@ function Login({ setIsLoggedIn, setUsername }) {
             alert("Please fill all the fields")
             return
         }
+
         try {
             setLoading(true)
             setError("")
@@ -29,16 +31,9 @@ function Login({ setIsLoggedIn, setUsername }) {
             const data = await response.json()
 
             if (response.ok) {
-                // save token to localStorage
-
-                /*
-                localStorage.setItem("token", data.token) — saves JWT token in browser storage so user stays logged in even after page refresh.
-                localStorage.setItem("username", data.user.name) — saves username for display in navbar.
-                Login now uses real email and password — not just any username.
-                */
                 localStorage.setItem("token", data.token)
                 localStorage.setItem("username", data.user.name)
-                localStorage.setItem("userEmail",data.user.email)
+                localStorage.setItem("userEmail", data.user.email)
                 localStorage.setItem("userPhone", data.user.phone)
 
                 setIsLoggedIn(true)
@@ -55,29 +50,107 @@ function Login({ setIsLoggedIn, setUsername }) {
     }
 
     return (
-        <div className="auth-form">
-            <h1>Welcome Back</h1>
+        <div className="sc-auth-page">
 
-            {error && <p style={{ color: "red", fontSize: "14px" }}>{error}</p>}
+            <div className="sc-auth-form-side">
+                <div className="sc-auth-content">
 
-            <input
-                type="email"
-                placeholder="Email Address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-            />
+                    <span className="sc-auth-eyebrow">
+                        WELCOME TO SERVICECONNECT
+                    </span>
 
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-            />
+                    <h1>Welcome <span>back.</span></h1>
 
-            <button onClick={handlelogin} disabled={loading}>
-                {loading ? "Logging in..." : "Login"}
-                </button>
-            <p>Don't have an account ? <span onClick={() => navigate("/register")} className="link">Register here</span></p>
+                    <p className="sc-auth-subtitle">
+                        Sign in to manage your bookings and
+                        take care of your home with ease.
+                    </p>
+
+                    {error && (
+                        <p className="sc-auth-error">{error}</p>
+                    )}
+
+                    <form
+                        className="sc-auth-form"
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            handlelogin()
+                        }}
+                    >
+                        <div className="sc-auth-field">
+                            <label htmlFor="login-email">Email address</label>
+                            <input
+                                id="login-email"
+                                type="email"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="sc-auth-field">
+                            <label htmlFor="login-password">Password</label>
+                            <input
+                                id="login-password"
+                                type="password"
+                                placeholder="Enter your password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="sc-auth-submit"
+                            disabled={loading}
+                        >
+                            {loading ? "Signing in..." : "Sign In"}
+                            <span>↗</span>
+                        </button>
+                    </form>
+
+                    <p className="sc-auth-switch">
+                        Don't have an account?
+                        <span onClick={() => navigate("/register")}>
+                            Create an account
+                        </span>
+                    </p>
+
+                    <p className="sc-auth-home-link">
+                        <span onClick={() => navigate("/home")}>
+                            ← Back to home
+                        </span>
+                    </p>
+
+                </div>
+            </div>
+
+            <div className="sc-auth-visual">
+                <img
+                    src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=90"
+                    alt="Warm and elegant modern home interior"
+                />
+
+                <div className="sc-auth-visual-overlay">
+                    <span className="sc-auth-visual-label">
+                        YOUR HOME. IN TRUSTED HANDS.
+                    </span>
+
+                    <h2>
+                        A better home
+                        <span> starts with</span>
+                        <span>the right help.</span>
+                    </h2>
+
+                    <p>
+                        Discover a simpler way to find and manage
+                        the services your home needs.
+                    </p>
+                </div>
+            </div>
+
         </div>
     )
 }

@@ -11,7 +11,6 @@ function ServiceProviders() {
     const navigate = useNavigate()
     const routeLocation = useLocation()
 
-    // Get category and customer location from Services page
     const selectedCategory = routeLocation.state?.category
     const customerLocation = routeLocation.state?.customerLocation
 
@@ -59,17 +58,24 @@ function ServiceProviders() {
 
     if (loading) {
         return (
-            <h2 style={{ textAlign: "center", marginTop: "50px" }}>
-                Finding nearby providers...
-            </h2>
+            <div className="sc-providers-state">
+                <div className="sc-providers-loader"></div>
+                <h2>Finding professionals near you</h2>
+                <p>Searching for trusted service providers in your area...</p>
+            </div>
         )
     }
 
     if (error) {
         return (
-            <div style={{ textAlign: "center", marginTop: "50px" }}>
-                <h2 style={{ color: "red" }}>{error}</h2>
-                <button onClick={() => navigate("/services")}>
+            <div className="sc-providers-state">
+                <div className="sc-providers-state-icon">!</div>
+                <h2>Unable to find providers</h2>
+                <p>{error}</p>
+                <button
+                    className="sc-providers-primary-button"
+                    onClick={() => navigate("/services")}
+                >
                     Select Location Again
                 </button>
             </div>
@@ -77,77 +83,162 @@ function ServiceProviders() {
     }
 
     return (
-        <div>
-            <div style={{ textAlign: "center", padding: "30px 20px 10px" }}>
-                <h1 style={{ color: "#1F4E79", fontSize: "32px" }}>
-                    {selectedCategory || "All"} Service Providers
-                </h1>
+        <main className="sc-providers-page">
 
-                <p style={{ color: "#888", marginTop: "8px" }}>
-                    Nearby professionals available in your area
-                </p>
+            <section className="sc-providers-hero">
+                <div className="sc-providers-hero-content">
+                    <span className="sc-providers-eyebrow">
+                        SERVICECONNECT PROFESSIONALS
+                    </span>
 
-                <p style={{ color: "#888", marginTop: "5px" }}>
-                    📍 {customerLocation?.address}
-                </p>
-            </div>
+                    <h1>
+                        Find the right professional
+                        <br />
+                        for your <span>home.</span>
+                    </h1>
 
-            <div className="provider-grid">
+                    <p>
+                        Connect with trusted local professionals and get
+                        quality service right at your doorstep.
+                    </p>
+
+                    <div className="sc-providers-location">
+                        <span>⌖</span>
+                        <div>
+                            <small>YOUR SERVICE LOCATION</small>
+                            <p>{customerLocation?.address || "Location selected"}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="sc-providers-hero-image">
+                    <img
+                        src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1000&q=85"
+                        alt="Professional home service technician"
+                    />
+                    <div className="sc-providers-image-caption">
+                        <span>✦</span>
+                        Trusted professionals for your home
+                    </div>
+                </div>
+            </section>
+
+            <section className="sc-providers-results">
+
+                <div className="sc-providers-section-heading">
+                    <div>
+                        <span className="sc-providers-eyebrow">
+                            AVAILABLE NEAR YOU
+                        </span>
+                        <h2>
+                            {selectedCategory || "All"} Professionals
+                        </h2>
+                        <p>
+                            Choose a professional that suits your needs.
+                        </p>
+                    </div>
+
+                    <div className="sc-providers-count">
+                        <strong>{providers.length}</strong>
+                        <span>Professionals found</span>
+                    </div>
+                </div>
 
                 {providers.length === 0 ? (
-                    <h3 style={{ textAlign: "center", width: "100%" }}>
-                        No providers found within their service radius.
-                        Try another location.
-                    </h3>
+                    <div className="sc-providers-empty">
+                        <div className="sc-providers-empty-icon">⌕</div>
+                        <h3>No professionals found nearby</h3>
+                        <p>
+                            We couldn't find any providers within their
+                            service radius. Try selecting another location.
+                        </p>
+                        <button
+                            className="sc-providers-primary-button"
+                            onClick={() => navigate("/services")}
+                        >
+                            Choose Another Location
+                        </button>
+                    </div>
                 ) : (
+                    <div className="sc-providers-grid">
 
-                    providers.map((provider) => (
-                        <div className="provider-card" key={provider._id}>
-                            <h3>{provider.name}</h3>
-
-                            <p>📂 Category: {provider.category}</p>
-
-                            <p>
-                                ⭐ Rating: {provider.rating} ({provider.totalRatings} ratings)
-                            </p>
-
-                            <p>💰 Price: ₹{provider.price}/hour</p>
-
-                            <p>📞 Phone: {provider.phone}</p>
-
-                            <p>
-                                📍 Distance: {provider.distanceKm} km away
-                            </p>
-
-                            <p>
-                                Service radius: {provider.serviceRadiusKm || 10} km
-                            </p>
-
-                            <p style={{ color: "#1abc9c" }}>
-                                ✅ Available
-                            </p>
-
-                            <button
-                                onClick={() => {
-                                    navigate("/booking", {
-                                        state: {
-                                            providerId: provider._id,
-                                            provider: provider,
-                                            category: provider.category,
-                                            customerLocation: customerLocation
-                                        }
-                                    })
-                                }}
+                        {providers.map((provider) => (
+                            <article
+                                className="sc-provider-card"
+                                key={provider._id}
                             >
-                                Book Now
-                            </button>
-                        </div>
-                    ))
+                                <div className="sc-provider-card-top">
+                                    <div className="sc-provider-avatar">
+                                        {provider.name?.charAt(0).toUpperCase()}
+                                    </div>
 
+                                    <div className="sc-provider-identity">
+                                        <span className="sc-provider-category">
+                                            {provider.category}
+                                        </span>
+                                        <h3>{provider.name}</h3>
+                                        <div className="sc-provider-rating">
+                                            <span>★</span>
+                                            <strong>{provider.rating}</strong>
+                                            <span>
+                                                ({provider.totalRatings} ratings)
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <span className="sc-provider-available">
+                                        <span></span>
+                                        Available
+                                    </span>
+                                </div>
+
+                                <div className="sc-provider-details">
+                                    <div className="sc-provider-detail">
+                                        <span>Hourly price</span>
+                                        <strong>₹{provider.price}/hr</strong>
+                                    </div>
+
+                                    <div className="sc-provider-detail">
+                                        <span>Distance from you</span>
+                                        <strong>{provider.distanceKm} km</strong>
+                                    </div>
+
+                                    <div className="sc-provider-detail">
+                                        <span>Service coverage</span>
+                                        <strong>
+                                            {provider.serviceRadiusKm || 10} km
+                                        </strong>
+                                    </div>
+
+                                    <div className="sc-provider-detail">
+                                        <span>Contact number</span>
+                                        <strong>{provider.phone}</strong>
+                                    </div>
+                                </div>
+
+                                <button
+                                    className="sc-provider-book-button"
+                                    onClick={() => {
+                                        navigate("/booking", {
+                                            state: {
+                                                providerId: provider._id,
+                                                provider: provider,
+                                                category: provider.category,
+                                                customerLocation: customerLocation
+                                            }
+                                        })
+                                    }}
+                                >
+                                    Book This Professional
+                                    <span>→</span>
+                                </button>
+                            </article>
+                        ))}
+
+                    </div>
                 )}
-
-            </div>
-        </div>
+            </section>
+        </main>
     )
 }
 

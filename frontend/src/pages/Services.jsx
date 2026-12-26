@@ -12,33 +12,39 @@ function Services() {
     const categories = [
         {
             name: "Plumber",
-            icon: "🔧",
-            description: "Pipes, taps, leaks and bathroom repairs"
+            description: "Pipes, taps, leaks and bathroom repairs",
+            image: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=700&q=85",
+            number: "01"
         },
         {
             name: "Electrician",
-            icon: "⚡",
-            description: "Wiring, fans, lights and electrical repairs"
+            description: "Wiring, fans, lights and electrical repairs",
+            image: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=700&q=85",
+            number: "02"
         },
         {
             name: "Cleaning",
-            icon: "🧹",
-            description: "Home cleaning and deep cleaning services"
+            description: "Home cleaning and deep cleaning services",
+            image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=700&q=85",
+            number: "03"
         },
         {
             name: "Carpenter",
-            icon: "🪚",
-            description: "Furniture repair and woodwork"
+            description: "Furniture repair and woodwork",
+            image: "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=700&q=85",
+            number: "04"
         },
         {
             name: "Painting",
-            icon: "🎨",
-            description: "Interior and exterior painting services"
+            description: "Interior and exterior painting services",
+            image: "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=700&q=85",
+            number: "05"
         },
         {
             name: "AC Repair",
-            icon: "❄️",
-            description: "AC servicing, installation and repairs"
+            description: "AC servicing, installation and repairs",
+            image: "https://images.unsplash.com/photo-1792799881226-e841c0f9c125?auto=format&fit=crop&fm=jpg&q=85&w=700",
+            number: "06"
         }
     ]
 
@@ -62,76 +68,132 @@ function Services() {
     }
 
     return (
-        <div style={{ padding: "30px 20px" }}>
-            <div style={{ textAlign: "center", marginBottom: "35px" }}>
-                <h1 style={{ color: "#1F4E79", fontSize: "32px" }}>
-                    Explore Our Services
+        <div className="sc-services-page">
+
+            {/* PAGE INTRODUCTION */}
+            <section className="sc-services-intro">
+                <span className="sc-eyebrow">
+                    HOME CARE, MADE SIMPLE
+                </span>
+
+                <h1>
+                    Find the right help
+                    <span> for your home.</span>
                 </h1>
 
-                <p style={{ color: "#888", marginTop: "8px" }}>
-                    Select a service category to find the right professional.
+                <p>
+                    From quick repairs to everyday home care,
+                    choose a service and connect with local professionals.
                 </p>
-            </div>
+            </section>
 
-            <div className="provider-grid">
-                {categories.map((category) => (
-                    <div
-                        className="provider-card"
-                        key={category.name}
-                        style={{
-                            border: selectedCategory === category.name
-                                ? "2px solid #1F4E79"
-                                : undefined
-                        }}
-                    >
-                        <div style={{ fontSize: "40px", marginBottom: "12px" }}>
-                            {category.icon}
-                        </div>
+            {/* SERVICE CATEGORIES */}
+            <section className="sc-services-content">
 
-                        <h3>{category.name}</h3>
+                <div className="sc-services-heading">
+                    <div>
+                        <span className="sc-eyebrow">OUR SERVICES</span>
+                        <h2>What can we help you with?</h2>
+                    </div>
 
-                        <p style={{ margin: "12px 0", color: "#777" }}>
-                            {category.description}
-                        </p>
+                    <span className="sc-services-count">
+                        06 SERVICES
+                    </span>
+                </div>
 
+                <div className="sc-services-grid">
+                    {categories.map((category) => (
                         <button
+                            type="button"
+                            className={`sc-service-card ${selectedCategory === category.name
+                                    ? "selected"
+                                    : ""
+                                }`}
+                            key={category.name}
                             onClick={() => handleCategoryClick(category.name)}
                         >
-                            {selectedCategory === category.name
-                                ? "Selected"
-                                : "Select Service"}
+                            <div className="sc-service-image">
+                                <img
+                                    src={category.image}
+                                    alt={category.name}
+                                    loading="lazy"
+                                />
+
+                                <span className="sc-service-number">
+                                    {category.number}
+                                </span>
+
+                                <span className="sc-service-arrow">
+                                    ↗
+                                </span>
+                            </div>
+
+                            <div className="sc-service-info">
+                                <div>
+                                    <h3>{category.name}</h3>
+                                    <p>{category.description}</p>
+                                </div>
+
+                                <span className="sc-service-select">
+                                    {selectedCategory === category.name
+                                        ? "Selected ✓"
+                                        : "Select service"}
+                                </span>
+                            </div>
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            {/* LOCATION SELECTION */}
+            {selectedCategory && (
+                <section className="sc-location-section">
+                    <div className="sc-location-heading">
+                        <span className="sc-eyebrow">
+                            ALMOST THERE
+                        </span>
+
+                        <h2>Where do you need the service?</h2>
+
+                        <p>
+                            You've selected <strong>{selectedCategory}</strong>.
+                            Choose your location to discover nearby professionals.
+                        </p>
+                    </div>
+
+                    <div className="sc-location-picker">
+                        <LocationPicker
+                            onLocationSelect={setCustomerLocation}
+                        />
+                    </div>
+
+                    <div className="sc-location-action">
+                        <span>
+                            {customerLocation
+                                ? "Your service location is selected."
+                                : "Please select your location on the map."}
+                        </span>
+
+                        <button
+                            type="button"
+                            className="sc-find-providers-button"
+                            onClick={handleFindProviders}
+                            disabled={!customerLocation}
+                        >
+                            Find Nearby Providers <span>↗</span>
                         </button>
                     </div>
-                ))}
-            </div>
+                </section>
+            )}
 
-            {selectedCategory && (
-                <div style={{
-                    maxWidth: "750px",
-                    margin: "40px auto",
-                    padding: "20px",
-                    border: "1px solid #ddd",
-                    borderRadius: "12px"
-                }}>
-                    <h2>Where do you need the service?</h2>
-
-                    <p style={{ color: "#777" }}>
-                        Selected service: <strong>{selectedCategory}</strong>
-                    </p>
-
-                    <LocationPicker
-                        onLocationSelect={setCustomerLocation}
-                    />
-
-                    <button
-                        onClick={handleFindProviders}
-                        disabled={!customerLocation}
-                        style={{ marginTop: "20px" }}
-                    >
-                        Find Nearby Providers
-                    </button>
+            {/* BOTTOM NOTE */}
+            {!selectedCategory && (
+                <div className="sc-services-note">
+                    <span>✦</span>
+                    Select a service to continue with your booking.
                 </div>
             )}
+
         </div>
     )
 }

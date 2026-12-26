@@ -596,68 +596,94 @@ router.put(
 )
 
 
+
 // Update Booking status - admin only
 router.put("/:id/status", authenticateToken, authorizeRoles("admin"), async (req, res) => {
     try {
-        const { status } = req.body
+        const { status } = req.body;
 
         // Validate booking ID
         if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
             return res.status(400).json({
                 message: "Invalid booking ID"
-            })
+            });
         }
 
         // Validate requested status
-        const allowedStatuses = [
-            "pending",
-            "confirmed",
-            "completed",
-            "cancelled"
-        ]
+        const allowedStatuses = ["completed", "cancelled"];
 
         if (!allowedStatuses.includes(status)) {
             return res.status(400).json({
                 message: "Invalid booking status"
-            })
+            });
         }
 
         // Find booking
-        const existingBooking = await Booking.findById(req.params.id)
+        const existingBooking = await Booking.findById(req.params.id);
 
         if (!existingBooking) {
             return res.status(404).json({
                 message: "Booking not found"
-            })
+            });
         }
 
         // Prevent changes to final statuses
         if (["completed", "cancelled"].includes(existingBooking.status)) {
             return res.status(400).json({
                 message: "Completed or cancelled bookings cannot be changed"
-            })
+            });
+        }
+
+        // Prevent admin from marking an unfinished service as completed
+        if (status === "completed") {
+            return res.status(400).json({
+                message: "Only the assigned serviceman can complete a service"
+            });
+        }
+
+        // Prevent cancellation after service has started
+        if (existingBooking.serviceStartedAt) {
+            return res.status(400).json({
+                message: "A booking cannot be cancelled after the service has started"
+            });
         }
 
         // Update booking status
-        const booking = await Booking.findByIdAndUpdate(
-            req.params.id,
-            { status },
-            { returnDocument: "after", runValidators: true }
-        )
+        const booking = await Booking.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                status: { $in: ["pending", "confirmed"] },
+                serviceStartedAt: { $exists: false }
+            },
+            {
+                status: "cancelled"
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!booking) {
+            return res.status(409).json({
+                message: "Booking status changed or booking can no longer be cancelled"
+            });
+        }
 
         res.json({
-            message: "Booking status updated successfully",
+            message: "Booking cancelled successfully",
             booking
-        })
+        });
 
     } catch (err) {
-        console.error("Admin booking status error:", err.message)
+        console.error("Admin booking status error:", err.message);
 
         res.status(500).json({
             message: "Server error"
-        })
+        });
     }
-})
+});
+
 
 // Mark booking as rated - logged-in customer only
 router.put("/:id/rated", authenticateToken, authorizeRoles("user"), async (req, res) => {

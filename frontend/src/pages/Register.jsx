@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import API_URL from "../config"
@@ -10,19 +11,17 @@ function Register() {
     const [passwordError, setPasswordError] = useState("")
     const [phone, setPhone] = useState("")
     const [phoneError, setPhoneError] = useState("")
-    const [loading, setLoading] = useState(false) //Shows "Registering..." on button while request is in progress. Prevents double clicking.
-    const [error, setError] = useState("") // Stores error message from backend. Shows it on screen instead of just alert.
+    const [loading, setLoading] = useState(false)
+    const [error, setError] = useState("")
     const navigate = useNavigate()
 
-
     async function handleRegister() {
-        // Validation
         if (name === "" || email === "" || password === "" || phone === "") {
             alert("Please fill all fields")
             return
         }
 
-        if (!/^\d{10}$/.test(phone)) {
+        if (!/^\d{10}$/.test(phone) || !/^[6-9]\d{9}$/.test(phone)) {
             setPhoneError("Please enter a valid 10-digit mobile number")
             return
         }
@@ -48,15 +47,7 @@ function Register() {
         try {
             setLoading(true)
             setError("")
-            /* 
-            method: "POST" — sending data, not getting data
-            headers — telling backend "I'm sending JSON"
-            body: JSON.stringify(...) — converting JS object to JSON string to send
-            if(response.ok)
-                response.ok is true when status is 200-299. If backend sends error — it's false.
-            finally { setLoading(false) }
-                Always runs after try/catch — whether success or error. Always stops loading.
-            */
+
             const response = await fetch(`${API_URL}/api/auth/register`, {
                 method: "POST",
                 headers: {
@@ -83,80 +74,170 @@ function Register() {
     }
 
     return (
-        <div className="auth-form">
-            <h1>Create Account</h1>
-            {error && <p className="field-error">{error}</p>}
-            <input
-                type="text"
-                placeholder="Full Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-            />
+        <div className="sc-auth-page sc-register-page">
 
-            <input
-                type="email"
-                placeholder="Email Address"
-                value={email}
-                onChange={(e) => {
-                    const value = e.target.value
-                    setEmail(value)
+            <div className="sc-auth-form-side">
+                <div className="sc-auth-content">
 
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+                    <span className="sc-auth-eyebrow">
+                        JOIN SERVICECONNECT
+                    </span>
 
-                    if (!emailRegex.test(value)) {
-                        setEmailError("Please enter a valid email address")
-                    } else {
-                        setEmailError("")
-                    }
-                }}
-            />
+                    <h1>Create <span>account.</span></h1>
 
-            {emailError && (
-                <p className="field-error">{emailError}</p>
-            )}
+                    <p className="sc-auth-subtitle">
+                        Get started and discover a simpler way
+                        to manage your home services.
+                    </p>
 
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => {
-                    const value = e.target.value
-                    setPassword(value)
+                    {error && (
+                        <p className="sc-auth-error">{error}</p>
+                    )}
 
-                    if (value.length < 8 || value.length > 128) {
-                        setPasswordError("Password must be between 8 and 128 characters")
-                    } else {
-                        setPasswordError("")
-                    }
-                }}
-            />
+                    <form
+                        className="sc-auth-form"
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            handleRegister()
+                        }}
+                    >
+                        <div className="sc-auth-field">
+                            <label htmlFor="register-name">Full name</label>
+                            <input
+                                id="register-name"
+                                type="text"
+                                placeholder="Enter your full name"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                required
+                            />
+                        </div>
 
-            {passwordError && (
-                <p className="field-error">{passwordError}</p>
-            )}
+                        <div className="sc-auth-field">
+                            <label htmlFor="register-email">Email address</label>
+                            <input
+                                id="register-email"
+                                type="email"
+                                placeholder="Enter your email"
+                                value={email}
+                                onChange={(e) => {
+                                    const value = e.target.value
+                                    setEmail(value)
 
-            <input
-                type="tel"
-                placeholder="Phone Number"
-                value={phone}
-                onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, "")
-                    setPhone(value)
+                                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-                    if (value.length !== 10 || !/^[6-9]\d{9}$/.test(value)) {
-                        setPhoneError("Please enter a valid 10-digit mobile number")
-                    } else {
-                        setPhoneError("")
-                    }
-                }}
-            />
+                                    setEmailError(
+                                        value && !emailRegex.test(value)
+                                            ? "Please enter a valid email address"
+                                            : ""
+                                    )
+                                }}
+                                required
+                            />
+                            {emailError && (
+                                <p className="sc-auth-field-error">{emailError}</p>
+                            )}
+                        </div>
 
-            {phoneError && (
-                <p className="field-error">{phoneError}</p>
-            )}
+                        <div className="sc-auth-field">
+                            <label htmlFor="register-password">Password</label>
+                            <input
+                                id="register-password"
+                                type="password"
+                                placeholder="Create a password"
+                                value={password}
+                                onChange={(e) => {
+                                    const value = e.target.value
+                                    setPassword(value)
 
-            <button onClick={handleRegister}>Register</button>
-            <p>Already have an acoount? <span onClick={() => navigate("/login")} className="link">Login here</span></p>
+                                    setPasswordError(
+                                        value.length < 8 || value.length > 128
+                                            ? "Password must be between 8 and 128 characters"
+                                            : ""
+                                    )
+                                }}
+                                required
+                            />
+                            {passwordError && (
+                                <p className="sc-auth-field-error">{passwordError}</p>
+                            )}
+                        </div>
+
+                        <div className="sc-auth-field">
+                            <label htmlFor="register-phone">Mobile number</label>
+                            <input
+                                id="register-phone"
+                                type="tel"
+                                placeholder="Enter 10-digit mobile number"
+                                value={phone}
+                                maxLength={10}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, "")
+                                    setPhone(value)
+
+                                    setPhoneError(
+                                        value.length !== 10 || !/^[6-9]\d{9}$/.test(value)
+                                            ? "Please enter a valid 10-digit mobile number"
+                                            : ""
+                                    )
+                                }}
+                                required
+                            />
+                            {phoneError && (
+                                <p className="sc-auth-field-error">{phoneError}</p>
+                            )}
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="sc-auth-submit"
+                            disabled={loading}
+                        >
+                            {loading ? "Creating account..." : "Create Account"}
+                            <span>↗</span>
+                        </button>
+                    </form>
+
+                    <p className="sc-auth-switch">
+                        Already have an account?
+                        <span onClick={() => navigate("/login")}>
+                            Sign in
+                        </span>
+                    </p>
+
+                    <p className="sc-auth-home-link">
+                        <span onClick={() => navigate("/home")}>
+                            ← Back to home
+                        </span>
+                    </p>
+
+                </div>
+            </div>
+
+            <div className="sc-auth-visual">
+                <img
+                    src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=90"
+                    alt="Beautiful modern home interior"
+                />
+
+                <div className="sc-auth-visual-overlay">
+                    <span className="sc-auth-visual-label">
+                        A BETTER WAY TO CARE FOR HOME
+                    </span>
+
+                    <h2>
+                        Your home.
+                        <span> Your comfort.</span>
+                        <span>Our commitment.</span>
+                    </h2>
+
+                    <p>
+                        Connect with local professionals and
+                        make everyday home care easier.
+                    </p>
+                </div>
+            </div>
+
         </div>
     )
 }

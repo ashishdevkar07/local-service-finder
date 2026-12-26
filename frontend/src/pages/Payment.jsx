@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
-import API_URL from "../config";
+import API_URL from "../config"
 
 function Payment() {
     const [cardName, setCardName] = useState("")
@@ -12,9 +13,8 @@ function Payment() {
     const [error, setError] = useState("")
     const [booking, setBooking] = useState(null)
     const [bookingLoading, setBookingLoading] = useState(true)
-    const navigate = useNavigate()
 
-    // Get selected completed booking
+    const navigate = useNavigate()
     const bookingId = localStorage.getItem("lastBookingId")
 
     useEffect(() => {
@@ -76,60 +76,25 @@ function Payment() {
     const duration = booking?.actualDurationMinutes?.toFixed(2) || "0"
     const providerName = localStorage.getItem("bookingProvider") || "Selected Provider"
 
-
-    console.log("Booking ID for payment:", bookingId)
-
-
-    if (bookingLoading) {
-        return (
-            <h2 style={{
-                textAlign: "center",
-                marginTop: "50px",
-                color: "#6F4E37"
-            }}>
-                Loading final bill...
-            </h2>
-        )
-    }
-
-    if (!booking) {
-        return (
-            <div style={{
-                textAlign: "center",
-                marginTop: "50px",
-                padding: "20px"
-            }}>
-                <h2 style={{ color: "#3E2723" }}>
-                    Unable to load payment details
-                </h2>
-                <p style={{ color: "#dc3545" }}>
-                    {error || "Booking details not available"}
-                </p>
-                <button onClick={() => navigate("/my-bookings")}>
-                    Back to My Bookings
-                </button>
-            </div>
-        )
-    }
-
-
     function formatCardNumber(value) {
-        //Add space after every 4 digits - like real card
         return value.replace(/\s/g, "").replace(/(\d{4})/g, "$1 ").trim()
     }
 
     function handleCardNumber(e) {
         const formatted = formatCardNumber(e.target.value.replace(/\D/g, ""))
-        if (formatted.length <= 29) {
+
+        if (formatted.length <= 19) {
             setCardNumber(formatted)
         }
     }
 
     function handleExpiry(e) {
         let value = e.target.value.replace(/\D/g, "")
+
         if (value.length >= 2) {
             value = value.slice(0, 2) + "/" + value.slice(2)
         }
+
         if (value.length <= 5) {
             setExpiry(value)
         }
@@ -137,6 +102,7 @@ function Payment() {
 
     function handleCvv(e) {
         const value = e.target.value.replace(/\D/g, "")
+
         if (value.length <= 3) {
             setCvv(value)
         }
@@ -154,7 +120,7 @@ function Payment() {
         }
 
         if (cvv.length < 3) {
-            setError("Plase enter a valid CVV")
+            setError("Please enter a valid CVV")
             return
         }
 
@@ -162,31 +128,30 @@ function Payment() {
             setLoading(true)
             setError("")
 
-            // simulate payment processing delay
             await new Promise(resolve => setTimeout(resolve, 2000))
 
-            // Save payment to database
             if (!bookingId) {
                 throw new Error("Booking ID not found. Please create a booking first.")
             }
 
             const token = localStorage.getItem("token")
 
-            const response = await fetch(`${API_URL}/api/bookings/${bookingId}/payment`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`
+            const response = await fetch(
+                `${API_URL}/api/bookings/${bookingId}/payment`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    }
                 }
-            })
+            )
 
             const data = await response.json()
 
             if (!response.ok) {
                 throw new Error(data.message || "Payment update failed.")
             }
-
-            setpaid(true)
 
             setpaid(true)
 
@@ -197,260 +162,374 @@ function Payment() {
         }
     }
 
-    // Payment success screen
-    if (paid) {
+    // Loading screen
+    if (bookingLoading) {
         return (
-            <div style={{ maxWidth: "500px", margin: "40px auto", padding: "0 20px" }}>
-                <div style={{
-                    background: "white",
-                    borderRadius: "24px",
-                    padding: "40px",
-                    boxShadow: "0 8px 30px rgba(111,78,55,0.12)",
-                    textAlign: "center"
-                }}>
-                    <div style={{ fontSize: "60px", marginBottom: "16px" }}>✅</div>
-                    <h2 style={{ color: "#3E2723", marginBottom: "10px" }}>Payment Successful!</h2>
-                    <p style={{ color: "#8B7355", marginBottom: "24px" }}>
-                        Your payment of <strong>₹{amount}</strong> for <strong>{service}</strong> has been received.
-                    </p>
-
-                    {/* Receipt */}
-                    <div style={{
-                        background: "#F8F4EF",
-                        borderRadius: "16px",
-                        padding: "20px",
-                        marginBottom: "24px",
-                        textAlign: "left"
-                    }}>
-                        <h3 style={{ color: "#6F4E37", marginBottom: "12px", fontSize: "16px" }}>
-                            Payment Receipt
-                        </h3>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                            <p style={{ color: "#8B7355", fontSize: "14px" }}>Service</p>
-                            <p style={{ color: "#3E2723", fontWeight: "600", fontSize: "14px" }}>{service}</p>
-                        </div>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                            <p style={{ color: "#8B7355", fontSize: "14px" }}>Amount Paid</p>
-                            <p style={{ color: "#3E2723", fontWeight: "600", fontSize: "14px" }}>₹{amount}</p>
-                        </div>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                            <p style={{ color: "#8B7355", fontSize: "14px" }}>Hourly Rate</p>
-                            <p style={{ color: "#3E2723", fontWeight: "600", fontSize: "14px" }}>
-                                ₹{hourlyRate}/hour
-                            </p>
-                        </div>
-
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                            <p style={{ color: "#8B7355", fontSize: "14px" }}>Actual Duration</p>
-                            <p style={{ color: "#3E2723", fontWeight: "600", fontSize: "14px" }}>
-                                {duration} minutes
-                            </p>
-                        </div>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                            <p style={{ color: "#8B7355", fontSize: "14px" }}>Payment Method</p>
-                            <p style={{ color: "#3E2723", fontWeight: "600", fontSize: "14px" }}>
-                                Card ending {cardNumber.slice(-4)}
-                            </p>
-                        </div>
-                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-                            <p style={{ color: "#8B7355", fontSize: "14px" }}>Date</p>
-                            <p style={{ color: "#3E2723", fontWeight: "600", fontSize: "14px" }}>
-                                {new Date().toLocaleDateString()}
-                            </p>
-                        </div>
-                        <div style={{ display: "flex", justifyContent: "space-between" }}>
-                            <p style={{ color: "#8B7355", fontSize: "14px" }}>Status</p>
-                            <p style={{ color: "#2d8a4e", fontWeight: "700", fontSize: "14px" }}>✅ Paid</p>
-                        </div>
-                    </div>
-
-                    <button
-                        onClick={() => navigate("/my-bookings")}
-                        style={{
-                            width: "100%",
-                            padding: "14px",
-                            background: "linear-gradient(135deg, #6F4E37, #C89B6D)",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "12px",
-                            cursor: "pointer",
-                            fontFamily: "Poppins, sans-serif",
-                            fontWeight: "600",
-                            fontSize: "16px"
-                        }}
-                    >
-                        View My Bookings
-                    </button>
-                </div>
+            <div className="sc-payment-state">
+                <div className="sc-payment-loader"></div>
+                <h2>Preparing your final bill</h2>
+                <p>Please wait while we retrieve your booking details.</p>
             </div>
         )
     }
 
-
-    // Payment form
-    return (
-        <div style={{ maxWidth: "500px", margin: "40px auto", padding: "0 20px" }}>
-            <div style={{
-                background: "white",
-                borderRadius: "24px",
-                padding: "40px",
-                boxShadow: "0 8px 30px rgba(111,78,55,0.12)",
-                overflow: "hidden"
-            }}>
-                <h1 style={{ color: "#3E2723", marginBottom: "6px" }}>Payment</h1>
-                <p style={{ color: "#8B7355", marginBottom: "24px", fontSize: "14px" }}>
-                    Paying ₹{amount} for {service}
+    // Booking error screen
+    if (!booking) {
+        return (
+            <div className="sc-payment-state">
+                <div className="sc-payment-state-icon">!</div>
+                <h2>Unable to load payment details</h2>
+                <p className="sc-payment-error-text">
+                    {error || "Booking details not available"}
                 </p>
+                <button
+                    className="sc-payment-primary-button"
+                    onClick={() => navigate("/my-bookings")}
+                >
+                    Back to My Bookings
+                    <span>→</span>
+                </button>
+            </div>
+        )
+    }
 
-                {/* Booking Summary */}
-                <div style={{
-                    background: "#F8F4EF",
-                    borderRadius: "14px",
-                    padding: "18px",
-                    marginBottom: "24px"
-                }}>
-                    <h3 style={{ color: "#6F4E37", marginBottom: "12px" }}>
-                        Booking Summary
-                    </h3>
+    // Payment success screen
+    if (paid) {
+        return (
+            <main className="sc-payment-page">
+                <div className="sc-payment-success">
 
-                    <p>Service: <strong>{service}</strong></p>
-                    <p>Professional: <strong>{providerName}</strong></p>
-                    <p>Hourly Rate: <strong>₹{hourlyRate}/hour</strong></p>
-                    <p>
-                        Actual Duration: {duration} minutes
-                    </p>
-
-                    <hr style={{ border: "1px solid #EFE7DD", margin: "12px 0" }} />
-
-                    <p style={{ fontSize: "18px", color: "#3E2723" }}>
-                        Total Amount: <strong>₹{amount}</strong>
-                    </p>
-                </div>
-
-                {error && <p style={{ color: "red", fontSize: "14px", marginBottom: "12px" }}>{error}</p>}
-
-                {/* Card Preview */}
-                <div style={{
-                    background: "linear-gradient(135deg, #6F4E37, #C89B6D)",
-                    borderRadius: "16px",
-                    padding: "24px",
-                    marginBottom: "24px",
-                    color: "white"
-                }}>
-                    <p style={{ fontSize: "12px", opacity: "0.8", marginBottom: "16px" }}>DEBIT / CREDIT CARD</p>
-                    <p style={{ fontSize: "20px", letterSpacing: "3px", marginBottom: "16px", fontFamily: "monospace" }}>
-                        {cardNumber || "•••• •••• •••• ••••"}
-                    </p>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                        <div>
-                            <p style={{ fontSize: "10px", opacity: "0.7" }}>CARD HOLDER</p>
-                            <p style={{ fontSize: "14px" }}>{cardName || "YOUR NAME"}</p>
-                        </div>
-                        <div>
-                            <p style={{ fontSize: "10px", opacity: "0.7" }}>EXPIRES</p>
-                            <p style={{ fontSize: "14px" }}>{expiry || "MM/YY"}</p>
-                        </div>
+                    <div className="sc-payment-success-icon">
+                        <span>✓</span>
                     </div>
-                </div>
 
-                {/* Form fields */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                    <input
-                        type="text"
-                        placeholder="Name on Card"
-                        value={cardName}
-                        onChange={(e) => setCardName(e.target.value)}
-                        style={{
-                            padding: "12px 16px",
-                            border: "2px solid #EFE7DD",
-                            borderRadius: "12px",
-                            fontSize: "15px",
-                            fontFamily: "Inter, sans-serif",
-                            background: "#FFF8F0",
-                            outline: "none"
-                        }}
-                    />
-                    <input
-                        type="text"
-                        placeholder="Card Number"
-                        value={cardNumber}
-                        onChange={handleCardNumber}
-                        maxLength="19"
-                        style={{
-                            padding: "12px 16px",
-                            border: "2px solid #EFE7DD",
-                            borderRadius: "12px",
-                            fontSize: "15px",
-                            fontFamily: "monospace",
-                            background: "#FFF8F0",
-                            outline: "none",
-                            letterSpacing: "2px"
-                        }}
-                    />
-                    <div style={{ display: "flex", gap: "12px", width: "100%" }}>
-                        <input
-                            type="text"
-                            placeholder="MM/YY"
-                            value={expiry}
-                            onChange={handleExpiry}
-                            maxLength="5"
-                            style={{
-                                padding: "12px 16px",
-                                border: "2px solid #EFE7DD",
-                                borderRadius: "12px",
-                                fontSize: "15px",
-                                fontFamily: "Inter, sans-serif",
-                                background: "#FFF8F0",
-                                outline: "none",
-                                flex: 1,
-                                minWidth: 0,
-                            }}
-                        />
-                        <input
-                            type="password"
-                            placeholder="CVV"
-                            value={cvv}
-                            onChange={handleCvv}
-                            maxLength="3"
-                            style={{
-                                padding: "12px 16px",
-                                border: "2px solid #EFE7DD",
-                                borderRadius: "12px",
-                                fontSize: "15px",
-                                fontFamily: "Inter, sans-serif",
-                                background: "#FFF8F0",
-                                outline: "none",
-                                flex: 1,
-                                minWidth: 0,
-                            }}
-                        />
+                    <p className="sc-payment-eyebrow">
+                        SERVICECONNECT · PAYMENT CONFIRMATION
+                    </p>
+
+                    <h1>Payment successful.</h1>
+
+                    <p className="sc-payment-success-description">
+                        Your payment has been received. Thank you for choosing
+                        ServiceConnect for your home service needs.
+                    </p>
+
+                    <div className="sc-payment-receipt">
+
+                        <div className="sc-payment-receipt-header">
+                            <div>
+                                <span className="sc-payment-small-label">
+                                    PAYMENT RECEIPT
+                                </span>
+                                <h3>Transaction summary</h3>
+                            </div>
+
+                            <span className="sc-payment-paid-badge">
+                                ✓ PAID
+                            </span>
+                        </div>
+
+                        <div className="sc-payment-receipt-amount">
+                            <span>Amount paid</span>
+                            <strong>₹{amount}</strong>
+                        </div>
+
+                        <div className="sc-payment-receipt-divider"></div>
+
+                        <div className="sc-payment-summary-row">
+                            <span>Service</span>
+                            <strong>{service}</strong>
+                        </div>
+
+                        <div className="sc-payment-summary-row">
+                            <span>Professional</span>
+                            <strong>{providerName}</strong>
+                        </div>
+
+                        <div className="sc-payment-summary-row">
+                            <span>Hourly rate</span>
+                            <strong>₹{hourlyRate}/hour</strong>
+                        </div>
+
+                        <div className="sc-payment-summary-row">
+                            <span>Actual duration</span>
+                            <strong>{duration} minutes</strong>
+                        </div>
+
+                        <div className="sc-payment-summary-row">
+                            <span>Payment method</span>
+                            <strong>Card ending {cardNumber.slice(-4)}</strong>
+                        </div>
+
+                        <div className="sc-payment-summary-row">
+                            <span>Date</span>
+                            <strong>{new Date().toLocaleDateString()}</strong>
+                        </div>
+
+                        <div className="sc-payment-receipt-footer">
+                            <span>Payment status</span>
+                            <strong>Successfully paid</strong>
+                        </div>
+
                     </div>
 
                     <button
-                        onClick={handlePayment}
-                        disabled={loading}
-                        style={{
-                            padding: "14px",
-                            background: loading ? "#ccc" : "linear-gradient(135deg, #6F4E37, #C89B6D)",
-                            color: "white",
-                            border: "none",
-                            borderRadius: "12px",
-                            cursor: loading ? "not-allowed" : "pointer",
-                            fontSize: "16px",
-                            fontWeight: "600",
-                            fontFamily: "Poppins, sans-serif",
-                            transition: "all 0.3s"
-                        }}
+                        className="sc-payment-primary-button"
+                        onClick={() => navigate("/my-bookings")}
                     >
-                        {loading ? "Processing Payment..." : `Pay ₹${amount}`}
+                        View My Bookings
+                        <span>→</span>
                     </button>
 
-                    <p style={{ textAlign: "center", fontSize: "12px", color: "#8B7355" }}>
-                        Demo payment simulation — no real card transaction is processed.
+                    <p className="sc-payment-success-note">
+                        Thank you for trusting ServiceConnect.
+                    </p>
+
+                </div>
+            </main>
+        )
+    }
+
+    // Payment form
+    return (
+        <main className="sc-payment-page">
+
+            <div className="sc-payment-container">
+
+                {/* Page heading */}
+                <div className="sc-payment-heading">
+                    <p className="sc-payment-eyebrow">
+                        SERVICECONNECT · SECURE CHECKOUT
+                    </p>
+
+                    <h1>Complete your payment.</h1>
+
+                    <p>
+                        Your service is complete. Review your final bill
+                        and complete the payment below.
                     </p>
                 </div>
+
+                <div className="sc-payment-layout">
+
+                    {/* LEFT: Booking summary */}
+                    <section className="sc-payment-summary">
+
+                        <div className="sc-payment-section-heading">
+                            <div>
+                                <span className="sc-payment-small-label">
+                                    YOUR BOOKING
+                                </span>
+                                <h2>Final bill summary</h2>
+                            </div>
+
+                            <span className="sc-payment-completed-badge">
+                                ✓ COMPLETED
+                            </span>
+                        </div>
+
+                        <div className="sc-payment-service-block">
+                            <div className="sc-payment-service-icon">
+                                ✦
+                            </div>
+
+                            <div>
+                                <span>Service requested</span>
+                                <h3>{service}</h3>
+                                <p>Provided by {providerName}</p>
+                            </div>
+                        </div>
+
+                        <div className="sc-payment-bill-details">
+
+                            <div className="sc-payment-summary-row">
+                                <span>Professional</span>
+                                <strong>{providerName}</strong>
+                            </div>
+
+                            <div className="sc-payment-summary-row">
+                                <span>Hourly rate</span>
+                                <strong>₹{hourlyRate}/hour</strong>
+                            </div>
+
+                            <div className="sc-payment-summary-row">
+                                <span>Actual service duration</span>
+                                <strong>{duration} minutes</strong>
+                            </div>
+
+                        </div>
+
+                        <div className="sc-payment-total">
+                            <div>
+                                <span>Total amount payable</span>
+                                <p>Final service charges</p>
+                            </div>
+
+                            <strong>₹{amount}</strong>
+                        </div>
+
+                        <div className="sc-payment-assurance">
+                            <span>✓</span>
+                            <p>
+                                Your final amount is calculated using the
+                                actual service duration recorded for this booking.
+                            </p>
+                        </div>
+
+                    </section>
+
+                    {/* RIGHT: Payment form */}
+                    <section className="sc-payment-form-section">
+
+                        <div className="sc-payment-section-heading">
+                            <div>
+                                <span className="sc-payment-small-label">
+                                    PAYMENT DETAILS
+                                </span>
+                                <h2>Card information</h2>
+                            </div>
+                        </div>
+
+                        {/* Card preview */}
+                        <div className="sc-payment-card-preview">
+
+                            <div className="sc-payment-card-top">
+                                <span className="sc-payment-card-brand">
+                                    SERVICECONNECT
+                                </span>
+                                <span className="sc-payment-card-chip">▦</span>
+                            </div>
+
+                            <div className="sc-payment-card-number">
+                                {cardNumber || "•••• •••• •••• ••••"}
+                            </div>
+
+                            <div className="sc-payment-card-bottom">
+
+                                <div>
+                                    <span>CARD HOLDER</span>
+                                    <strong>{cardName || "YOUR NAME"}</strong>
+                                </div>
+
+                                <div>
+                                    <span>EXPIRES</span>
+                                    <strong>{expiry || "MM/YY"}</strong>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {error && (
+                            <div className="sc-payment-error">
+                                <span>!</span>
+                                {error}
+                            </div>
+                        )}
+
+                        {/* Card fields */}
+                        <div className="sc-payment-fields">
+
+                            <div className="sc-payment-field">
+                                <label htmlFor="payment-card-name">
+                                    Name on card
+                                </label>
+
+                                <input
+                                    id="payment-card-name"
+                                    type="text"
+                                    placeholder="Enter cardholder name"
+                                    value={cardName}
+                                    onChange={(e) => setCardName(e.target.value)}
+                                    autoComplete="cc-name"
+                                />
+                            </div>
+
+                            <div className="sc-payment-field">
+                                <label htmlFor="payment-card-number">
+                                    Card number
+                                </label>
+
+                                <input
+                                    id="payment-card-number"
+                                    type="text"
+                                    placeholder="1234 5678 9012 3456"
+                                    value={cardNumber}
+                                    onChange={handleCardNumber}
+                                    maxLength="19"
+                                    inputMode="numeric"
+                                    autoComplete="cc-number"
+                                />
+                            </div>
+
+                            <div className="sc-payment-field-row">
+
+                                <div className="sc-payment-field">
+                                    <label htmlFor="payment-expiry">
+                                        Expiry date
+                                    </label>
+
+                                    <input
+                                        id="payment-expiry"
+                                        type="text"
+                                        placeholder="MM/YY"
+                                        value={expiry}
+                                        onChange={handleExpiry}
+                                        maxLength="5"
+                                        inputMode="numeric"
+                                        autoComplete="cc-exp"
+                                    />
+                                </div>
+
+                                <div className="sc-payment-field">
+                                    <label htmlFor="payment-cvv">
+                                        CVV
+                                    </label>
+
+                                    <input
+                                        id="payment-cvv"
+                                        type="password"
+                                        placeholder="•••"
+                                        value={cvv}
+                                        onChange={handleCvv}
+                                        maxLength="3"
+                                        inputMode="numeric"
+                                        autoComplete="cc-csc"
+                                    />
+                                </div>
+
+                            </div>
+
+                            <button
+                                className="sc-payment-primary-button sc-payment-submit"
+                                onClick={handlePayment}
+                                disabled={loading}
+                            >
+                                {loading
+                                    ? "Processing payment..."
+                                    : `Pay ₹${amount}`
+                                }
+
+                                {!loading && <span>→</span>}
+                            </button>
+
+                        </div>
+
+                        <div className="sc-payment-security">
+                            <span>◇</span>
+                            <p>
+                                Demo payment simulation. No real card transaction
+                                is processed.
+                            </p>
+                        </div>
+
+                    </section>
+
+                </div>
+
             </div>
-        </div>
+
+        </main>
     )
 }
 
