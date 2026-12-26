@@ -5,8 +5,11 @@ import API_URL from "../config"
 function Register() {
     const [name, setName] = useState("")
     const [email, setEmail] = useState("")
+    const [emailError, setEmailError] = useState("")
     const [password, setPassword] = useState("")
+    const [passwordError, setPasswordError] = useState("")
     const [phone, setPhone] = useState("")
+    const [phoneError, setPhoneError] = useState("")
     const [loading, setLoading] = useState(false) //Shows "Registering..." on button while request is in progress. Prevents double clicking.
     const [error, setError] = useState("") // Stores error message from backend. Shows it on screen instead of just alert.
     const navigate = useNavigate()
@@ -18,6 +21,29 @@ function Register() {
             alert("Please fill all fields")
             return
         }
+
+        if (!/^\d{10}$/.test(phone)) {
+            setPhoneError("Please enter a valid 10-digit mobile number")
+            return
+        }
+
+        setPhoneError("")
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+        if (!emailRegex.test(email)) {
+            setEmailError("Please enter a valid email address")
+            return
+        }
+
+        setEmailError("")
+
+        if (password.length < 8 || password.length > 128) {
+            setPasswordError("Password must be between 8 and 128 characters")
+            return
+        }
+
+        setPasswordError("")
 
         try {
             setLoading(true)
@@ -44,6 +70,8 @@ function Register() {
             if (response.ok) {
                 alert("Registration successful! Please Login")
                 navigate("/login")
+            } else if (data.message?.includes("mobile number")) {
+                setPhoneError(data.message)
             } else {
                 setError(data.message)
             }
@@ -57,6 +85,7 @@ function Register() {
     return (
         <div className="auth-form">
             <h1>Create Account</h1>
+            {error && <p className="field-error">{error}</p>}
             <input
                 type="text"
                 placeholder="Full Name"
@@ -68,22 +97,63 @@ function Register() {
                 type="email"
                 placeholder="Email Address"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                    const value = e.target.value
+                    setEmail(value)
+
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+                    if (!emailRegex.test(value)) {
+                        setEmailError("Please enter a valid email address")
+                    } else {
+                        setEmailError("")
+                    }
+                }}
             />
+
+            {emailError && (
+                <p className="field-error">{emailError}</p>
+            )}
 
             <input
                 type="password"
                 placeholder="Password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                    const value = e.target.value
+                    setPassword(value)
+
+                    if (value.length < 8 || value.length > 128) {
+                        setPasswordError("Password must be between 8 and 128 characters")
+                    } else {
+                        setPasswordError("")
+                    }
+                }}
             />
 
+            {passwordError && (
+                <p className="field-error">{passwordError}</p>
+            )}
+
             <input
-                type="text"
+                type="tel"
                 placeholder="Phone Number"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, "")
+                    setPhone(value)
+
+                    if (value.length !== 10 || !/^[6-9]\d{9}$/.test(value)) {
+                        setPhoneError("Please enter a valid 10-digit mobile number")
+                    } else {
+                        setPhoneError("")
+                    }
+                }}
             />
+
+            {phoneError && (
+                <p className="field-error">{phoneError}</p>
+            )}
 
             <button onClick={handleRegister}>Register</button>
             <p>Already have an acoount? <span onClick={() => navigate("/login")} className="link">Login here</span></p>

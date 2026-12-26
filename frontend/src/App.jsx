@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import Home from "./pages/Home";
 import Services from "./pages/Services";
+import ServiceProviders from "./pages/ServiceProviders";
 import Booking from "./pages/Booking";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -54,6 +55,7 @@ function AppContent({ isLoggedIn, setIsLoggedIn, username, setUsername }) {
                     <Route path="/" element={<Landing />} />
                     <Route path="/home" element={<Home />} />
                     <Route path="/services" element={<Services />} />
+                    <Route path="/service-providers" element={<ServiceProviders />} />
                     <Route path="/booking" element={<Booking />} />
                     <Route path="/login" element={<Login setIsLoggedIn={setIsLoggedIn} setUsername={setUsername} />} />
                     <Route path="/register" element={<Register />} />

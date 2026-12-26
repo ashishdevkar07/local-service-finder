@@ -1,22 +1,24 @@
 import { useState } from "react";
 import API_URL from "../config";
 
-function StarRating({ providerId, currentRating, onRated }) {
+function StarRating({ providerId, bookingId, currentRating, onRated }) {
     const [hoverd, setHoverd] = useState(0)
     const [submitted, setSubmitted] = useState(false)
 
-
     async function handleRating(rating) {
         try {
-            if (!providerId) {
-                console.error("Provider ID is missing");
+            if (!providerId || !bookingId) {
+                console.error("Provider ID or booking ID is missing");
                 return;
             }
 
             const response = await fetch(`${API_URL}/api/providers/${providerId}/rate`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ rating })
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${localStorage.getItem("token")}`
+                },
+                body: JSON.stringify({ rating, bookingId })
             });
 
             const data = await response.json();

@@ -1,68 +1,137 @@
-import React, { useState, useEffect } from 'react'
+
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import API_URL from "../config"
-import StarRating from '../components/StarRating'
+import LocationPicker from "../components/LocationPicker"
 
 function Services() {
-    const [providers, setProviders] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState("")
     const navigate = useNavigate()
 
-    useEffect(() => {
-        fetch(`${API_URL}/api/providers`)
-            .then(res => res.json())
-            .then(data => {
-                setProviders(data)
-                setLoading(false)
-            })
-            .catch(err => {
-                setError("Failed to load providers")
-                setLoading(false)
-            })
-    }, [])
+    const [selectedCategory, setSelectedCategory] = useState("")
+    const [customerLocation, setCustomerLocation] = useState(null)
 
-    function updateProviderRating(id, newRating) {
-        setProviders(providers.map(p =>
-            p._id === id ? { ...p, rating: newRating } : p
-        ))
+    const categories = [
+        {
+            name: "Plumber",
+            icon: "🔧",
+            description: "Pipes, taps, leaks and bathroom repairs"
+        },
+        {
+            name: "Electrician",
+            icon: "⚡",
+            description: "Wiring, fans, lights and electrical repairs"
+        },
+        {
+            name: "Cleaning",
+            icon: "🧹",
+            description: "Home cleaning and deep cleaning services"
+        },
+        {
+            name: "Carpenter",
+            icon: "🪚",
+            description: "Furniture repair and woodwork"
+        },
+        {
+            name: "Painting",
+            icon: "🎨",
+            description: "Interior and exterior painting services"
+        },
+        {
+            name: "AC Repair",
+            icon: "❄️",
+            description: "AC servicing, installation and repairs"
+        }
+    ]
+
+    function handleCategoryClick(category) {
+        setSelectedCategory(category)
+        setCustomerLocation(null)
     }
 
+    function handleFindProviders() {
+        if (!customerLocation) {
+            alert("Please select your location on the map.")
+            return
+        }
 
-
-    if (loading) return <h2 style={{ textAlign: "center", marginTop: "50px" }}>Loading providers...</h2>
-    if (error) return <h2 style={{ textAlign: "center", color: "red", marginTop: "50px" }}>{error}</h2>
+        navigate("/service-providers", {
+            state: {
+                category: selectedCategory,
+                customerLocation
+            }
+        })
+    }
 
     return (
-        <div>
-            <div style={{ textAlign: "center", padding: "30px 20px 10px" }}>
-                <h1 style={{ color: "#1F4E79", fontSize: "32px" }}>Available Service Providers</h1>
-                <p style={{ color: "#888", marginTop: "8px" }}>Choose from our verified professionals</p>
-            </div>
-            <div className="provider-grid">
-                {providers.map((provider) => (
-                    <div className="provider-card" key={provider._id}>
-                        <h3>{provider.name}</h3>
-                        <p>📂 Category: {provider.category}</p>
-                        <p>⭐ Rating:{provider.rating} ({provider.totalRatings} ratings)</p>
-                        <p>💰 Price: ₹{provider.price}/hour</p>
-                        <p>📞 Phone: {provider.phone}</p>
-                        <p style={{ color: provider.available ? "#1abc9c" : "red" }}>
-                            {provider.available ? "✅ Available" : "❌ Not Available"}
-                        </p>
-                        <button onClick={() => {
-                            console.log("Selected Provider:", provider)
-                            console.log("Selected Provider ID:", provider._id)
+        <div style={{ padding: "30px 20px" }}>
+            <div style={{ textAlign: "center", marginBottom: "35px" }}>
+                <h1 style={{ color: "#1F4E79", fontSize: "32px" }}>
+                    Explore Our Services
+                </h1>
 
-                            navigate("/booking", {
-                                state: { providerId: provider._id }
-                            })
-                        }}>
-                            Book Now
+                <p style={{ color: "#888", marginTop: "8px" }}>
+                    Select a service category to find the right professional.
+                </p>
+            </div>
+
+            <div className="provider-grid">
+                {categories.map((category) => (
+                    <div
+                        className="provider-card"
+                        key={category.name}
+                        style={{
+                            border: selectedCategory === category.name
+                                ? "2px solid #1F4E79"
+                                : undefined
+                        }}
+                    >
+                        <div style={{ fontSize: "40px", marginBottom: "12px" }}>
+                            {category.icon}
+                        </div>
+
+                        <h3>{category.name}</h3>
+
+                        <p style={{ margin: "12px 0", color: "#777" }}>
+                            {category.description}
+                        </p>
+
+                        <button
+                            onClick={() => handleCategoryClick(category.name)}
+                        >
+                            {selectedCategory === category.name
+                                ? "Selected"
+                                : "Select Service"}
                         </button>
                     </div>
                 ))}
             </div>
+
+            {selectedCategory && (
+                <div style={{
+                    maxWidth: "750px",
+                    margin: "40px auto",
+                    padding: "20px",
+                    border: "1px solid #ddd",
+                    borderRadius: "12px"
+                }}>
+                    <h2>Where do you need the service?</h2>
+
+                    <p style={{ color: "#777" }}>
+                        Selected service: <strong>{selectedCategory}</strong>
+                    </p>
+
+                    <LocationPicker
+                        onLocationSelect={setCustomerLocation}
+                    />
+
+                    <button
+                        onClick={handleFindProviders}
+                        disabled={!customerLocation}
+                        style={{ marginTop: "20px" }}
+                    >
+                        Find Nearby Providers
+                    </button>
+                </div>
+            )}
         </div>
     )
 }

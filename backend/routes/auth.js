@@ -1,21 +1,3 @@
-/*
-    => This file handles two things — creating new users and logging in existing users.
-    => Register route:
-           => req.body — data sent from frontend. When React sends register form data — it comes here.
-            => Check if email already registered. If yes — send error back. Don't create duplicate.
-           =>  Never save plain password in database. bcrypt.hash converts "mypassword123" to something like "2a$10
-            xK8...". Nobody can read it back. The 10 is how many times it scrambles — more times = more secure but slower.
-            => Save user to MongoDB. Send success response back to frontend.
-
-    => Login route:
-            => Find user by email. Then compare — user typed password vs stored hashed password. bcrypt knows how to compare them.
-            => Create a JWT token — like a digital ID card that says "this user is logged in." Send it back to frontend. 
-                Frontend stores this token and sends it with future requests to prove identity.
-
-    => Simple — get all providers from database and send back as JSON. 
-        Frontend will call this to get real provider data instead of dummy data.
-
-*/
 
 const express = require("express")
 const router = express.Router()
@@ -26,53 +8,148 @@ const User = require("../models/User")
 // Register
 router.post("/register", async (req, res) => {
     try {
-        const { name, email, password, phone } = req.body
+        let { name, email, password, phone } = req.body
 
-        // Check if user already exists
+        // Check required fields and data types
+        if (
+            typeof name !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string" ||
+            typeof phone !== "string" ||
+            !name.trim() ||
+            !email.trim() ||
+            !password ||
+            !phone.trim()
+        ) {
+            return res.status(400).json({
+                message: "Please enter all fields correctly"
+            })
+        }
+
+        // Validate password strength
+        if (typeof password !== "string" || password.length < 8 || password.length > 128) {
+            return res.status(400).json({
+                message: "Password must be between 8 and 128 characters"
+            })
+        }
+
+        // Normalise input
+        name = name.trim()
+        email = email.trim().toLowerCase()
+        phone = phone.trim()
+
+        // Validate name
+        if (name.length < 2 || name.length > 50) {
+            return res.status(400).json({
+                message: "Name must be between 2 and 50 characters"
+            })
+        }
+
+        // Validate Indian mobile number
+        const phoneRegex = /^\d{10}$/
+
+        if (!phoneRegex.test(phone)) {
+            return res.status(400).json({
+                message: "Please enter a valid 10-digit mobile number"
+            })
+        }
+
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({
+                message: "Please enter a valid email address"
+            })
+        }
+
+        // Check existing user
         const existingUser = await User.findOne({ email })
+
         if (existingUser) {
-            return res.status(400).json({ message: "User already exists" })
+            return res.status(400).json({
+                message: "User already exists"
+            })
         }
 
         // Hash password
-        const hasedPassword = await bcrypt.hash(password, 10)
+        const hashedPassword = await bcrypt.hash(password, 10)
 
-        // Create User
-        const user = await User.create({
+        // Create user
+        await User.create({
             name,
             email,
-            password: hasedPassword,
+            password: hashedPassword,
             phone
         })
 
-        res.status(201).json({ message: "User registered successfully" })
+        res.status(201).json({
+            message: "User registered successfully"
+        })
+
     } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message })
+        // Handle duplicate email database error
+        if (err.code === 11000) {
+            return res.status(400).json({
+                message: "User already exists"
+            })
+        }
+
+        console.error("Registration error:", err.message)
+
+        res.status(500).json({
+            message: "Server error"
+        })
     }
 })
 
-// Login 
+// Login
 router.post("/login", async (req, res) => {
     try {
-        const { email, password } = req.body
+        let { email, password } = req.body
 
-        // Find user
-        const user = await User.findOne({ email }).select("+password")
-        if (!user) {
-            console.log('User not found:', email) 
-            return res.status(400).json({ message: "Invalid credentials" })
+        // Check required fields
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required"
+            })
         }
 
-        // Check password
+        // Normalise email
+        email = email.trim().toLowerCase()
+
+        // Check JWT secret
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is missing")
+            return res.status(500).json({
+                message: "Server configuration error"
+            })
+        }
+
+        // Find user and retrieve password
+        const user = await User.findOne({ email }).select("+password")
+
+        if (!user) {
+            return res.status(400).json({
+                message: "Invalid credentials"
+            })
+        }
+
+        // Compare password
         const isMatch = await bcrypt.compare(password, user.password)
+
         if (!isMatch) {
-            console.log('Password mismatch for:', email)
-            return res.status(400).json({ message: "Invalid credentials" })
+            return res.status(400).json({
+                message: "Invalid credentials"
+            })
         }
 
         // Create JWT token
         const token = jwt.sign(
-            { userId: user.id },
+            {
+                userId: user._id,
+                role: user.role
+            },
             process.env.JWT_SECRET,
             { expiresIn: "7d" }
         )
@@ -80,11 +157,81 @@ router.post("/login", async (req, res) => {
         res.json({
             message: "Login Successful",
             token,
-            user: { name: user.name, email: user.email }
+            user: {
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                role: user.role
+            }
         })
+
     } catch (err) {
-        console.log("Login error:", err.message)
-        res.status(500).json({ message: "Server error", error: err.message })
+        console.error("Login error:", err.message)
+
+        res.status(500).json({
+            message: "Server error"
+        })
+    }
+})
+
+// Admin Login
+router.post("/admin-login", async (req, res) => {
+    try {
+        // Check JWT secret
+        if (!process.env.JWT_SECRET) {
+            console.error("JWT_SECRET is missing")
+            return res.status(500).json({
+                message: "Server configuration error"
+            })
+        }
+        const { username, password } = req.body
+
+        console.log("Admin username loaded:", !!process.env.ADMIN_USERNAME)
+        console.log("Admin password loaded:", !!process.env.ADMIN_PASSWORD)
+        console.log("JWT secret loaded:", !!process.env.JWT_SECRET)
+
+        if (!username || !password) {
+            return res.status(400).json({
+                message: "Username and password are required"
+            })
+        }
+
+        // Read admin credentials from environment variables
+        if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+            return res.status(500).json({
+                message: "Admin credentials are not configured"
+            })
+        }
+
+        if (
+            username !== process.env.ADMIN_USERNAME ||
+            password !== process.env.ADMIN_PASSWORD
+        ) {
+            return res.status(401).json({
+                message: "Invalid admin credentials"
+            })
+        }
+
+        const token = jwt.sign(
+            {
+                adminId: "admin",
+                role: "admin"
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "7d" }
+        )
+
+        res.json({
+            message: "Admin login successful",
+            token
+        })
+
+    } catch (err) {
+        console.error("Admin login error:", err.message)
+
+        res.status(500).json({
+            message: "Server error"
+        })
     }
 })
 

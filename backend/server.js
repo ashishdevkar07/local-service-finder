@@ -1,38 +1,95 @@
-/*
-    => This is the starting point of your entire backend. When you run node server.js — this file runs first.
-    => Importing all packages we need. dotenv loads your .env file so process.env.MONGO_URI works.
-    => cors() — allows React frontend (port 3000/5173) to talk to backend (port 5000). Without this browser blocks the connection.
-    => express.json() — allows backend to read JSON data sent from frontend. Without this req.body would be empty.
-    => Connecting route files. Any request to /api/auth/... goes to auth.js. Any request to /api/providers/... goes to providers.js. 
-        Think of these as departments — each handles its own requests.
-    => Connect to MongoDB first. Only after connection is successful — start the server. 
-        This order is important. You don't want server running without database.
-
-*/
-
 
 const express = require("express")
 const mongoose = require("mongoose")
 const cors = require("cors")
+const http = require("http")
+const { Server } = require("socket.io")
+const jwt = require("jsonwebtoken")
+
 require("dotenv").config()
 
+// Validate required environment variables
+const requiredEnvVariables = [
+    "MONGO_URI",
+    "JWT_SECRET",
+    "ADMIN_USERNAME",
+    "ADMIN_PASSWORD"
+]
+
+const missingVariables = requiredEnvVariables.filter(
+    variable => !process.env[variable]
+)
+
+if (missingVariables.length > 0) {
+    console.error(
+        "Missing required environment variables:",
+        missingVariables.join(", ")
+    )
+    process.exit(1)
+}
 
 const app = express()
 
-// Middleware
 const allowedOrigins = [
-    'https://local-service-finder-two.vercel.app',
-    'http://localhost:5173'  // add this
-];
+    "https://local-service-finder-two.vercel.app",
+    "http://localhost:5173"
+]
 
-app.use(cors({
-    origin: allowedOrigins,
-    credentials: true
-}));
-app.use(express.json());  
-app.use(express.urlencoded({ extended: true }));  
+app.use(cors({ origin: allowedOrigins, credentials: true }))
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
 
-// Routes
+// Create HTTP server
+const server = http.createServer(app)
+
+// Initialize Socket.IO
+const io = new Server(server, {
+    cors: {
+        origin: allowedOrigins,
+        credentials: true
+    }
+})
+
+// Make Socket.IO available inside Express routes
+app.set("io", io)
+
+// Authenticate servicemen connecting through Socket.IO
+io.use((socket, next) => {
+    try {
+        const token = socket.handshake.auth.token
+
+        if (!token) {
+            return next(new Error("Authentication required"))
+        }
+
+        const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+        if (!decoded.servicemanId) {
+            return next(new Error("Serviceman authentication required"))
+        }
+
+        socket.servicemanId = decoded.servicemanId
+        next()
+
+    } catch (error) {
+        next(new Error("Invalid or expired token"))
+    }
+})
+
+// Connect each serviceman to their private notification room
+io.on("connection", (socket) => {
+    const room = `serviceman:${socket.servicemanId}`
+
+    socket.join(room)
+
+    console.log(`Serviceman connected: ${socket.servicemanId}`)
+
+    socket.on("disconnect", () => {
+        console.log(`Serviceman disconnected: ${socket.servicemanId}`)
+    })
+})
+
+// Existing API routes
 const authRoutes = require("./routes/auth")
 const providerRoutes = require("./routes/providers")
 const bookingRoutes = require("./routes/bookings")
@@ -43,23 +100,45 @@ app.use("/api/providers", providerRoutes)
 app.use("/api/bookings", bookingRoutes)
 app.use("/api/serviceman", servicemanRoutes)
 
-
-// Test route
 app.get("/", (req, res) => {
     res.json({ message: "Local Service Finder API is running!" })
 })
 
-// Connect to MongoDB
-const PORT = process.env.PORT || 5000;
+// Handle unknown routes
+app.use((req, res) => {
+    res.status(404).json({
+        message: "Route not found"
+    })
+})
+
+// Central error handler
+app.use((err, req, res, next) => {
+    console.error("Server Error:", err.message)
+
+    if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+        return res.status(400).json({
+            message: "Invalid JSON request"
+        })
+    }
+
+    res.status(500).json({
+        message: "Internal server error"
+    })
+})
+
+const PORT = process.env.PORT || 5000
 
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
-        console.log("MongoDB Connected");
+        console.log("MongoDB Connected")
+        console.log("Connected Database:", mongoose.connection.name)
+        console.log("Connected Host:", mongoose.connection.host)
 
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
+        server.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`)
+        })
     })
     .catch((err) => {
-        console.log("MongoDB Connection error:", err);
-    });
+        console.error("MongoDB Connection Failed:", err.message)
+        process.exit(1)
+    })

@@ -39,6 +39,7 @@ function Login({ setIsLoggedIn, setUsername }) {
                 localStorage.setItem("token", data.token)
                 localStorage.setItem("username", data.user.name)
                 localStorage.setItem("userEmail",data.user.email)
+                localStorage.setItem("userPhone", data.user.phone)
 
                 setIsLoggedIn(true)
                 setUsername(data.user.name)

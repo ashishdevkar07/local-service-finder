@@ -560,11 +560,11 @@ footer {
 /* ── BOOKING HISTORY ── */
 .booking-history-card {
     background: white;
-    border: 1px solid rgba(111,78,55,0.1);
+    border: 1px solid rgba(111, 78, 55, 0.1);
     border-radius: 20px;
     padding: 24px;
     margin-bottom: 20px;
-    box-shadow: 0 4px 15px rgba(111,78,55,0.08);
+    box-shadow: 0 4px 15px rgba(111, 78, 55, 0.08);
 }
 
 .booking-history-header {
@@ -643,7 +643,7 @@ footer {
 
 .landing-content p {
     font-size: 18px;
-    color: rgba(255,255,255,0.85);
+    color: rgba(255, 255, 255, 0.85);
     margin-bottom: 40px;
     line-height: 1.8;
 }
@@ -653,4 +653,11 @@ footer {
     gap: 16px;
     justify-content: center;
     flex-wrap: wrap;
+}
+
+.auth-form .field-error {
+    color: #e53935 !important;
+    font-size: 13px;
+    margin-top: 4px;
+    margin-bottom: 8px;
 }

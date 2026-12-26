@@ -7,9 +7,13 @@ function Admin() {
     const [loading, setLoading] = useState(true)
     const [activeTab, setActiveTab] = useState("bookings")
 
-    const isAdmin = localStorage.getItem("isAdmin", "true")
+    const adminToken = localStorage.getItem("adminToken")
+    function handleLogout() {
+        localStorage.removeItem("adminToken")
+        window.location.href = "/admin-login"
+    }
 
-    if(!isAdmin) {
+    if (!adminToken) {
         return (
             <div style={{ textAlign: "center", marginTop: "100px" }}>
                 <h2 style={{ color: "#3E2723" }}>Access Denied</h2>
@@ -35,13 +39,21 @@ function Admin() {
 
     useEffect(() => {
         // Fetch all bookings
-        fetch(`${API_URL}/api/bookings`)
+        fetch(`${API_URL}/api/bookings`, {
+            headers: {
+                "Authorization": `Bearer ${adminToken}`
+            }
+        })
             .then(res => res.json())
             .then(data => setBookings(data))
             .catch(err => console.log(err))
 
         // Fetch all servicemen
-        fetch(`${API_URL}/api/serviceman`)
+        fetch(`${API_URL}/api/serviceman`, {
+            headers: {
+                "Authorization": `Bearer ${adminToken}`
+            }
+        })
             .then(res => res.json())
             .then(data => setServicemen(data))
             .catch(err => console.log(err))
@@ -52,15 +64,18 @@ function Admin() {
         try {
             const response = await fetch(`${API_URL}/api/bookings/${bookingId}/status`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${adminToken}`
+                },
                 body: JSON.stringify({ status: newStatus })
             })
-            if(response.ok) {
+            if (response.ok) {
                 setBookings(bookings.map(b =>
                     b._id === bookingId ? { ...b, status: newStatus } : b
                 ))
             }
-        } catch(err) {
+        } catch (err) {
             console.log(err)
         }
     }
@@ -69,23 +84,51 @@ function Admin() {
         try {
             const response = await fetch(`${API_URL}/api/serviceman/${id}/${newStatus}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" }
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${adminToken}`
+                }
             })
-            if(response.ok) {
+            if (response.ok) {
                 setServicemen(servicemen.map(s =>
                     s._id === id ? { ...s, status: newStatus } : s
                 ))
             }
-        } catch(err) {
+        } catch (err) {
             console.log(err)
         }
     }
 
-    if(loading) return <h2 style={{ textAlign: "center", marginTop: "50px", color: "#6F4E37" }}>Loading...</h2>
+    if (loading) return <h2 style={{ textAlign: "center", marginTop: "50px", color: "#6F4E37" }}>Loading...</h2>
 
     return (
         <div style={{ maxWidth: "1000px", margin: "40px auto", padding: "0 20px" }}>
-            <h1 style={{ color: "#3E2723", textAlign: "center", marginBottom: "10px" }}>Admin Dashboard</h1>
+            <div style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "20px"
+            }}>
+                <h1 style={{ color: "#3E2723", margin: 0 }}>
+                    Admin Dashboard
+                </h1>
+
+                <button
+                    onClick={handleLogout}
+                    style={{
+                        padding: "10px 22px",
+                        background: "#dc3545",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "20px",
+                        cursor: "pointer",
+                        fontFamily: "Poppins, sans-serif",
+                        fontWeight: "600"
+                    }}
+                >
+                    Logout
+                </button>
+            </div>
 
             {/* Stats */}
             <div style={{ display: "flex", gap: "20px", justifyContent: "center", marginBottom: "30px" }}>
